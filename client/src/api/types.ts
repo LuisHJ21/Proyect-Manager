@@ -88,6 +88,12 @@ export type ResumePreview = {
 };
 export type ProjectPauseEntry = { pausedOn: string | null; resumedOn: string | null; reason: string; shiftDays: number | null; priorityProject: PersonRef | null };
 
+export type TeamWorkload = {
+  projects: { id: string; name: string }[];
+  users: { id: string; name: string; projectIds: string[] }[];
+  tasks: { id: string; title: string; projectId: string; status: TaskStatus; priority: Priority; startDate: string | null; dueDate: string | null; estimatedHours: number | null; assigneeIds: string[] }[];
+};
+
 export type Dashboard = {
   totals: { activeProjects: number; atRiskProjects: number; overdueTasks: number; overdueProjects: number; highRisks: number; overBudgetProjects: number };
   projects: { id: string; name: string; progress: number; endDate: string | null; health: Health | null; team: PersonRef[] }[];

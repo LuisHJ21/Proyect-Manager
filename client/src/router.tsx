@@ -6,6 +6,7 @@ import { CalendarPage } from './pages/Calendar';
 import { DashboardPage } from './pages/Dashboard';
 import { MyTasksPage } from './pages/MyTasks';
 import { UsersPage } from './pages/Users';
+import { TeamWorkloadPage } from './pages/TeamWorkload';
 import { CharterPage } from './pages/project/Charter';
 import { ProjectLayout, ProjectSection } from './pages/project/ProjectLayout';
 import { ProjectListPage } from './pages/project/ProjectList';
@@ -94,6 +95,7 @@ export function AppRoutes() {
           <Route element={<RequirePm />}>
             <Route path="/panel" element={<DashboardPage />} />
             <Route path="/usuarios" element={<UsersPage />} />
+            <Route path="/carga-equipo" element={<TeamWorkloadPage />} />
           </Route>
         </Route>
       </Route>

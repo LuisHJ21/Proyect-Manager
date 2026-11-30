@@ -247,7 +247,7 @@ export function DashboardPage() {
               </div>
             </Section>
 
-            <Section title="Carga del equipo">
+            <Section title="Carga del equipo" action={<Link to="/carga-equipo" className="text-sm font-semibold text-link hover:underline">Ver tareas y filtros</Link>}>
               {workload.length === 0 ? (
                 <p className="px-5 py-4 text-sm text-ink-soft">Ningún colaborador tiene tareas abiertas</p>
               ) : (

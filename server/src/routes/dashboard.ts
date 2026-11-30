@@ -10,6 +10,28 @@ import { loadLaborCosts } from './laborCost';
 
 export function dashboardRoutes(app: App) {
 
+  app.get('/api/team-workload', async (c) => {
+    requirePm(c);
+    const { prisma } = c.var.deps;
+    const projects = await prisma.project.findMany({
+      where: { status: { in: [...ACTIVE_PROJECT_STATUS] } },
+      select: { id: true, name: true, members: { where: { user: { active: true, role: { in: ['PM', 'COLLABORATOR'] } } }, select: { user: { select: { id: true, name: true } } } } },
+      orderBy: { name: 'asc' },
+    });
+    const tasks = await prisma.task.findMany({
+      where: { projectId: { in: projects.map((project) => project.id) }, ...leafWhere },
+      select: { id: true, title: true, projectId: true, status: true, priority: true, startDate: true, dueDate: true, estimatedHours: true, assignees: { select: { userId: true } } },
+      orderBy: [{ dueDate: { sort: 'asc', nulls: 'last' } }, { title: 'asc' }],
+    });
+    return c.json({
+      projects: projects.map(({ id, name }) => ({ id, name })),
+      users: [...new Map(projects.flatMap((project) => project.members.map((member) => [member.user.id, member.user] as const))).values()]
+        .map((user) => ({ ...user, projectIds: projects.filter((project) => project.members.some((member) => member.user.id === user.id)).map((project) => project.id) }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+      tasks: tasks.map(({ estimatedHours, assignees, ...task }) => ({ ...task, estimatedHours: estimatedHours === null ? null : Number(estimatedHours), assigneeIds: assignees.map((assignee) => assignee.userId) })),
+    });
+  });
+
   app.get('/api/dashboard', async (c) => {
     const { prisma } = c.var.deps;
     requirePm(c);

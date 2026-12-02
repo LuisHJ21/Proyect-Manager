@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { api } from '../../api/client';
@@ -36,6 +36,7 @@ const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter(
 
 /** Crear o editar un acta. Un acuerdo ya convertido no se puede quitar ni cambiar de texto. */
 export function MeetingForm({ projectId, availableProjects, meeting, onClose, onSaved }: { projectId: string; availableProjects?: { id: string; name: string }[]; meeting?: Meeting; onClose: () => void; onSaved: (m: Meeting) => void }) {
+  const queryClient = useQueryClient();
   const [primaryId, setPrimaryId] = useState(projectId);
   const [projectIds, setProjectIds] = useState<string[]>(meeting?.projectIds ?? [projectId]);
   const members = useQuery({ queryKey: membersKey(primaryId), queryFn: () => api<Member[]>(`/api/projects/${primaryId}/members`) });
@@ -83,6 +84,7 @@ export function MeetingForm({ projectId, availableProjects, meeting, onClose, on
       const saved = meeting
         ? await api<Meeting>(`/api/projects/${primaryId}/meetings/${meeting.id}`, { method: 'PATCH', body })
         : await api<Meeting>(`/api/projects/${primaryId}/meetings`, { method: 'POST', body });
+      void queryClient.invalidateQueries({ queryKey: ['calendar'] });
       onSaved(saved);
     } catch (error) {
       applyFieldErrors(error, setErrors);

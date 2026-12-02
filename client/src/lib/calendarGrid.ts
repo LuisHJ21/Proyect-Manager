@@ -1,8 +1,8 @@
 import { addDays, diffDays } from '@pm/shared';
-import type { CalendarMilestone, CalendarTask } from '../api/types';
+import type { CalendarMeeting, CalendarMilestone, CalendarTask } from '../api/types';
 
 export type MonthRef = { year: number; month: number };
-export type CalendarEntry = ({ kind: 'task' } & CalendarTask) | ({ kind: 'milestone' } & CalendarMilestone);
+export type CalendarEntry = ({ kind: 'task' } & CalendarTask) | ({ kind: 'milestone' } & CalendarMilestone) | ({ kind: 'meeting' } & CalendarMeeting);
 
 const MONTH_NAMES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
@@ -29,13 +29,14 @@ export function shiftMonth({ year, month }: MonthRef, delta: number): MonthRef {
 
 export const monthTitle = ({ year, month }: MonthRef) => `${MONTH_NAMES[month - 1]} ${year}`;
 
-/** Agrupa por fecha, con los hitos antes que las tareas de cada día. */
-export function groupByDate(tasks: ({ kind: 'task' } & CalendarTask)[], milestones: ({ kind: 'milestone' } & CalendarMilestone)[]): Map<string, CalendarEntry[]> {
+/** Agrupa por fecha, con los hitos y reuniones antes que las tareas de cada día. */
+export function groupByDate(tasks: ({ kind: 'task' } & CalendarTask)[], milestones: ({ kind: 'milestone' } & CalendarMilestone)[], meetings: ({ kind: 'meeting' } & CalendarMeeting)[] = []): Map<string, CalendarEntry[]> {
   const days = new Map<string, CalendarEntry[]>();
-  for (const entry of [...milestones, ...tasks]) {
-    const list = days.get(entry.dueDate) ?? [];
+  for (const entry of [...milestones, ...meetings, ...tasks]) {
+    const date = entry.kind === 'meeting' ? entry.date : entry.dueDate;
+    const list = days.get(date) ?? [];
     list.push(entry);
-    days.set(entry.dueDate, list);
+    days.set(date, list);
   }
   return days;
 }

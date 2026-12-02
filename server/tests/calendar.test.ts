@@ -41,6 +41,19 @@ describe('GET /api/calendar', () => {
     expect(body.milestones.map((m: { name: string }) => m.name)).toEqual(['Hito mío']);
   });
 
+  it('incluye una reunión de varios proyectos una sola vez y respeta los asistentes', async () => {
+    const meeting = await ctx.prisma.meeting.create({
+      data: { projectId: mine.id, projectIds: [mine.id, other.id], title: 'Coordinación', date: '2026-11-18', createdById: pm.id, attendees: { create: [{ userId: ana.id }] } },
+    });
+    await ctx.prisma.meeting.create({ data: { projectId: mine.id, title: 'Solo Beto', date: '2026-11-19', createdById: pm.id, attendees: { create: [{ userId: beto.id }] } } });
+    const pmMeetings = (await ctx.as(pm).get(URL)).json().meetings;
+    expect(pmMeetings.filter((m: { id: string }) => m.id === meeting.id)).toHaveLength(1);
+    expect(pmMeetings[0]).toEqual(expect.objectContaining({ projectId: mine.id, projectIds: [mine.id, other.id], attendeeIds: [ana.id] }));
+    const anaMeetings = (await ctx.as(ana).get(URL)).json().meetings;
+    expect(anaMeetings.map((m: { title: string }) => m.title)).toEqual(['Coordinación']);
+    expect((await ctx.as(beto).get(URL)).json().meetings.map((m: { title: string }) => m.title)).toEqual(['Solo Beto']);
+  });
+
   it('excluye proyectos cerrados y cancelados', async () => {
     await ctx.prisma.project.update({ where: { id: other.id }, data: { status: 'CLOSED' } });
     await ctx.prisma.project.update({ where: { id: mine.id }, data: { status: 'CANCELLED' } });

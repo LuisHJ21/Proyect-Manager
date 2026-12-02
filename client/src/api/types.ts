@@ -24,9 +24,11 @@ export type UserOverview = User & { projects: { id: string; name: string; projec
 export type UserTask = { id: string; title: string; status: TaskStatus; dueDate: string | null; projectId: string; projectName: string };
 export type CalendarTask = { id: string; title: string; dueDate: string; status: TaskStatus; projectId: string; projectName: string; assignees: PersonRef[] };
 export type CalendarMilestone = { id: string; name: string; dueDate: string; status: MilestoneStatus; projectId: string; projectName: string };
+export type CalendarMeeting = { id: string; title: string; date: string; projectId: string; projectIds: string[]; projectName: string; attendeeIds: string[] };
 export type CalendarData = {
   tasks: CalendarTask[];
   milestones: CalendarMilestone[];
+  meetings: CalendarMeeting[];
   undated: { id: string; title: string; status: TaskStatus; projectId: string; projectName: string }[];
 };
 

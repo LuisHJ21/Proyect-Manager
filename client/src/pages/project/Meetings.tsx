@@ -146,6 +146,7 @@ export function MeetingPage() {
     try {
       await api(`/api/projects/${project.id}/meetings/${m.id}`, { method: 'DELETE' });
       void queryClient.invalidateQueries({ queryKey: meetingsKey(project.id) });
+      void queryClient.invalidateQueries({ queryKey: ['calendar'] });
       navigate(`/proyectos/${project.id}/reuniones`);
     } catch (error) {
       toast.error(errorMessage(error));

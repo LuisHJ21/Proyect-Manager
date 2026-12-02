@@ -1,6 +1,6 @@
 import { ACTIVE_PROJECT_STATUS, localToday } from '@pm/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, Clock, Flag } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, Flag, UsersRound } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, errorMessage, isBlockingError } from '../api/client';
@@ -15,11 +15,12 @@ import { useIsMobile } from '../lib/useIsMobile';
 
 const MAX_PER_DAY = 3;
 const WEEK_DAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-type Kind = 'ALL' | 'task' | 'milestone';
+type Kind = 'ALL' | 'task' | 'milestone' | 'meeting';
 const KINDS: { value: Kind; label: string }[] = [
   { value: 'ALL', label: 'Todas' },
   { value: 'task', label: 'Solo tareas' },
   { value: 'milestone', label: 'Solo hitos' },
+  { value: 'meeting', label: 'Solo reuniones' },
 ];
 
 function currentMonth(today: string): MonthRef {
@@ -36,6 +37,12 @@ function EntryLink({ entry, today, wide }: { entry: CalendarEntry; today: string
         <span className="truncate">{entry.name}</span>
       </Link>
     );
+  }
+  if (entry.kind === 'meeting') {
+    return <Link to={`/proyectos/${entry.projectId}/reuniones/${entry.id}`} title={`${entry.title} · ${entry.projectName}`} className={`${base} bg-active font-medium text-link hover:brightness-125`}>
+      <UsersRound size={12} className="shrink-0" aria-hidden="true" />
+      <span className="truncate">{entry.title}</span>
+    </Link>;
   }
   const done = entry.status === 'DONE';
   const overdue = !done && entry.dueDate < today;
@@ -94,14 +101,19 @@ export function CalendarPage() {
 
   const days = useMemo(() => {
     const tasks = (data?.tasks ?? [])
-      .filter((t) => kind !== 'milestone' && (showDone || t.status !== 'DONE'))
+      .filter((t) => (kind === 'ALL' || kind === 'task') && (showDone || t.status !== 'DONE'))
       .filter((t) => projectId === 'ALL' || t.projectId === projectId)
       .filter((t) => personId === 'ALL' || t.assignees.some((a) => a.id === personId))
       .map((t) => ({ kind: 'task' as const, ...t }));
     const milestones = (data?.milestones ?? [])
-      .filter((m) => kind !== 'task' && (projectId === 'ALL' || m.projectId === projectId))
+      .filter((m) => (kind === 'ALL' || kind === 'milestone') && (projectId === 'ALL' || m.projectId === projectId))
       .map((m) => ({ kind: 'milestone' as const, ...m }));
-    return groupByDate(tasks, milestones);
+    const meetings = (data?.meetings ?? [])
+      .filter((m) => kind === 'ALL' || kind === 'meeting')
+      .filter((m) => projectId === 'ALL' || m.projectIds.includes(projectId))
+      .filter((m) => personId === 'ALL' || m.attendeeIds.includes(personId))
+      .map((m) => ({ kind: 'meeting' as const, ...m }));
+    return groupByDate(tasks, milestones, meetings);
   }, [data, kind, showDone, projectId, personId]);
 
   const undated = data?.undated ?? [];

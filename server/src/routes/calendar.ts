@@ -21,7 +21,7 @@ export function calendarRoutes(app: App) {
         : { project: activeProject, assignees: { some: { userId: user.id } } };
     const projectName = { project: { select: { name: true } } };
 
-    const [tasks, milestones, undated] = await Promise.all([
+    const [tasks, milestones, meetings, undated] = await Promise.all([
       prisma.task.findMany({
         where: { ...taskScope, ...leafWhere, dueDate: { gte: from, lte: to } },
         include: { ...projectName, assignees: { include: { user: { select: { id: true, name: true } } } } },
@@ -34,6 +34,15 @@ export function calendarRoutes(app: App) {
         },
         include: projectName,
         orderBy: { dueDate: 'asc' },
+      }),
+      user.role === 'OBSERVER' ? Promise.resolve([]) : prisma.meeting.findMany({
+        where: {
+          date: { gte: from, lte: to },
+          project: isPm ? activeProject : memberOf,
+          ...(isPm ? {} : { attendees: { some: { userId: user.id } } }),
+        },
+        select: { id: true, title: true, date: true, projectId: true, projectIds: true, project: { select: { name: true } }, attendees: { where: { userId: { not: null } }, select: { userId: true } } },
+        orderBy: { date: 'asc' },
       }),
       prisma.task.findMany({
         where: { ...taskScope, ...leafWhere, dueDate: null, status: { not: 'DONE' } },
@@ -59,6 +68,15 @@ export function calendarRoutes(app: App) {
         status: m.status,
         projectId: m.projectId,
         projectName: m.project.name,
+      })),
+      meetings: meetings.map((m) => ({
+        id: m.id,
+        title: m.title,
+        date: m.date,
+        projectId: m.projectId,
+        projectIds: m.projectIds.length ? m.projectIds : [m.projectId],
+        projectName: m.project.name,
+        attendeeIds: m.attendees.flatMap((a) => a.userId ? [a.userId] : []),
       })),
       undated: undated.map((t) => ({ id: t.id, title: t.title, status: t.status, projectId: t.projectId, projectName: t.project.name })),
     });

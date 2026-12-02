@@ -7,6 +7,7 @@ import { DashboardPage } from './pages/Dashboard';
 import { MyTasksPage } from './pages/MyTasks';
 import { UsersPage } from './pages/Users';
 import { TeamWorkloadPage } from './pages/TeamWorkload';
+import { MeetingsHubPage } from './pages/MeetingsHub';
 import { CharterPage } from './pages/project/Charter';
 import { ProjectLayout, ProjectSection } from './pages/project/ProjectLayout';
 import { ProjectListPage } from './pages/project/ProjectList';
@@ -38,6 +39,7 @@ export function AppRoutes() {
           <Route index element={<HomeRedirect />} />
           <Route path="/proyectos" element={<ProjectListPage />} />
           <Route path="/lecciones" element={<LessonsLibraryPage />} />
+          <Route path="/reuniones" element={<MeetingsHubPage />} />
           <Route path="/proyectos/:id" element={<ProjectLayout />}>
             <Route index element={<Navigate to="resumen" replace />} />
             <Route path="resumen" element={<SummaryPage />} />

@@ -33,9 +33,10 @@ function toAgreementDto(a: AgreementRow, isPm: boolean) {
 }
 
 function toMeetingDto(m: MeetingRow, isPm: boolean) {
-  const { projectId: _p, createdById: _c, attendees, agreements, ...fields } = m;
+  const { createdById: _c, attendees, agreements, ...fields } = m;
   return {
     ...fields,
+    projectIds: m.projectIds.length ? m.projectIds : [m.projectId],
     attendees: {
       users: attendees.flatMap((a) => (a.user ? [a.user] : [])),
       stakeholders: isPm ? attendees.flatMap((a) => (a.stakeholder ? [a.stakeholder] : [])) : [],
@@ -62,6 +63,26 @@ type AgreementInput = { id?: string; text: string; ownerId?: string | null; dueD
 
 export function meetingRoutes(app: App) {
   const base = '/api/projects/:id/meetings';
+
+  const assertProjects = async (prisma: PrismaClient, primaryId: string, ids?: string[]) => {
+    const unique = [...new Set(ids ?? [primaryId])];
+    if (!unique.includes(primaryId)) throw fieldError('projectIds', 'Incluye el proyecto principal');
+    if (await prisma.project.count({ where: { id: { in: unique } } }) !== unique.length) throw fieldError('projectIds', 'Selecciona proyectos existentes');
+    return unique;
+  };
+
+  app.get('/api/meetings', async (c) => {
+    const user = requireUser(c);
+    if (user.role === 'OBSERVER') throw forbidden();
+    const meetings = await c.var.deps.prisma.meeting.findMany({
+      where: user.role === 'PM' ? {} : { attendees: { some: { userId: user.id } }, project: { members: { some: { userId: user.id } } } },
+      orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+      include: { _count: { select: { agreements: true, attendees: true } } },
+    });
+    const projects = await c.var.deps.prisma.project.findMany({ where: { id: { in: [...new Set(meetings.flatMap((m) => m.projectIds.length ? m.projectIds : [m.projectId]))] } }, select: { id: true, name: true } });
+    const names = new Map(projects.map((p) => [p.id, p.name]));
+    return c.json(meetings.map((m) => ({ id: m.id, title: m.title, date: m.date, projectId: m.projectId, projectIds: m.projectIds.length ? m.projectIds : [m.projectId], projects: (m.projectIds.length ? m.projectIds : [m.projectId]).map((id) => ({ id, name: names.get(id) ?? 'Proyecto no disponible' })), attendeeCount: m._count.attendees, agreementCount: m._count.agreements })));
+  });
 
   const access = async (c: Ctx, need: 'read' | 'write') => {
     const result = await getProjectAccess(c, c.req.param('id')!);
@@ -106,11 +127,13 @@ export function meetingRoutes(app: App) {
     const { prisma } = c.var.deps;
     const { project } = await access(c, 'write');
     const input = meetingSchema.parse(await readBody(c));
+    const projectIds = await assertProjects(prisma, project.id, input.projectIds);
     await assertAttendees(prisma, project.id, input.userIds, input.stakeholderIds);
     await assertOwners(prisma, project.id, input.agreements);
     const meeting = await prisma.meeting.create({
       data: {
         projectId: project.id,
+        projectIds,
         title: input.title,
         date: input.date,
         notes: sanitizeRichText(input.notes),
@@ -128,6 +151,7 @@ export function meetingRoutes(app: App) {
     const { project } = await access(c, 'write');
     const current = await findMeeting(c, project, true);
     const input = updateMeetingSchema.parse(await readBody(c));
+    if (input.projectIds) input.projectIds = await assertProjects(prisma, project.id, input.projectIds);
     // Como en las tareas: solo se valida a quien se agrega; quien ya estaba puede haber dejado el proyecto.
     if (input.userIds || input.stakeholderIds) {
       const savedUsers = current.attendees.flatMap((a) => (a.userId ? [a.userId] : []));
@@ -176,6 +200,7 @@ export function meetingRoutes(app: App) {
           ...(input.title !== undefined ? { title: input.title } : {}),
           ...(input.date !== undefined ? { date: input.date } : {}),
           ...(input.notes !== undefined ? { notes: sanitizeRichText(input.notes) } : {}),
+          ...(input.projectIds !== undefined ? { projectIds: input.projectIds } : {}),
         },
         include: meetingInclude,
       });

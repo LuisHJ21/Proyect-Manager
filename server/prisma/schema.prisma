@@ -824,6 +824,7 @@ model CommunicationItem {
 model Meeting {
   id          String   @id @default(cuid())
   projectId   String
+  projectIds  String[] @default([])
   title       String
   date        String
   notes       String   @default("")

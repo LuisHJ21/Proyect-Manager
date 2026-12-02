@@ -550,13 +550,15 @@ export type MeetingAgreement = {
 };
 export type Meeting = {
   id: string;
+  projectId: string;
+  projectIds?: string[];
   title: string;
   date: string;
   notes: string;
   attendees: { users: PersonRef[]; stakeholders: PersonRef[] };
   agreements: MeetingAgreement[];
 };
-export type MeetingSummary = { id: string; title: string; date: string; attendeeCount: number; agreementCount: number };
+export type MeetingSummary = { id: string; title: string; date: string; attendeeCount: number; agreementCount: number; projectId?: string; projectIds?: string[]; projects?: { id: string; name: string }[] };
 export type Requirement = {
   id: string;
   number: number;

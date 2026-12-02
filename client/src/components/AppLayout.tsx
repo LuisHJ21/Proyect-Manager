@@ -15,6 +15,7 @@ import {
   Plus,
   Users,
   UsersRound,
+  Users2,
 } from "lucide-react";
 import { useState, type ComponentType } from "react";
 import { Link, NavLink, Outlet, useMatch, useNavigate } from "react-router-dom";
@@ -41,9 +42,11 @@ const PM_LINKS: Destination[] = [
   { to: "/proyectos", label: "Proyectos", Icon: FolderKanban },
   { to: "/usuarios", label: "Usuarios", Icon: Users },
   { to: "/carga-equipo", label: "Carga de equipo", Icon: UsersRound },
+  { to: "/reuniones", label: "Reuniones", Icon: Users2 },
 ];
 
 const COLLABORATOR_LINKS: Destination[] = [
+  { to: "/reuniones", label: "Reuniones", Icon: Users2 },
   { to: "/mis-tareas", label: "Mis tareas", Icon: CheckSquare },
   { to: "/calendario", label: "Calendario", Icon: CalendarDays },
   { to: "/lecciones", label: "Lecciones", Icon: Lightbulb },

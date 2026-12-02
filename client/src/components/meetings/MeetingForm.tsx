@@ -35,9 +35,11 @@ function CheckList({ legend, people, selected, onToggle }: { legend: string; peo
 const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
 /** Crear o editar un acta. Un acuerdo ya convertido no se puede quitar ni cambiar de texto. */
-export function MeetingForm({ projectId, meeting, onClose, onSaved }: { projectId: string; meeting?: Meeting; onClose: () => void; onSaved: (m: Meeting) => void }) {
-  const members = useQuery({ queryKey: membersKey(projectId), queryFn: () => api<Member[]>(`/api/projects/${projectId}/members`) });
-  const stakeholders = useQuery({ queryKey: registerKey(projectId, 'stakeholders'), queryFn: () => api<Stakeholder[]>(`/api/projects/${projectId}/stakeholders`) });
+export function MeetingForm({ projectId, availableProjects, meeting, onClose, onSaved }: { projectId: string; availableProjects?: { id: string; name: string }[]; meeting?: Meeting; onClose: () => void; onSaved: (m: Meeting) => void }) {
+  const [primaryId, setPrimaryId] = useState(projectId);
+  const [projectIds, setProjectIds] = useState<string[]>(meeting?.projectIds ?? [projectId]);
+  const members = useQuery({ queryKey: membersKey(primaryId), queryFn: () => api<Member[]>(`/api/projects/${primaryId}/members`) });
+  const stakeholders = useQuery({ queryKey: registerKey(primaryId, 'stakeholders'), queryFn: () => api<Stakeholder[]>(`/api/projects/${primaryId}/stakeholders`) });
   const [title, setTitle] = useState(meeting?.title ?? '');
   const [date, setDate] = useState(meeting?.date ?? '');
   const [notes, setNotes] = useState(meeting?.notes ?? '');
@@ -58,7 +60,7 @@ export function MeetingForm({ projectId, meeting, onClose, onSaved }: { projectI
   const team = [...(members.data?.map((m) => ({ id: m.userId, name: m.name })) ?? []), ...formerPeople.filter((p) => meeting?.attendees.users.some((u) => u.id === p.id)).map(former)];
   const owners = [...(members.data?.filter((m) => m.role !== 'OBSERVER').map((m) => ({ id: m.userId, name: m.name })) ?? []), ...formerPeople.map(former)];
   // Errores que el formulario no muestra junto a un campo (por ejemplo, de un acuerdo concreto).
-  const shown = new Set(['title', 'date', 'notes', 'userIds', 'stakeholderIds', 'agreements']);
+  const shown = new Set(['title', 'date', 'notes', 'projectIds', 'userIds', 'stakeholderIds', 'agreements']);
   const agreementError = (index: number) =>
     Object.entries(errors.fields).find(([key]) => key.startsWith(`agreements.${index}.`))?.[1];
   const otherError = Object.entries(errors.fields).find(([key]) => !shown.has(key) && !/^agreements\.\d+\./.test(key))?.[1];
@@ -71,6 +73,7 @@ export function MeetingForm({ projectId, meeting, onClose, onSaved }: { projectI
     const body = {
       title,
       date,
+      projectIds,
       notes,
       userIds,
       stakeholderIds,
@@ -78,8 +81,8 @@ export function MeetingForm({ projectId, meeting, onClose, onSaved }: { projectI
     };
     try {
       const saved = meeting
-        ? await api<Meeting>(`/api/projects/${projectId}/meetings/${meeting.id}`, { method: 'PATCH', body })
-        : await api<Meeting>(`/api/projects/${projectId}/meetings`, { method: 'POST', body });
+        ? await api<Meeting>(`/api/projects/${primaryId}/meetings/${meeting.id}`, { method: 'PATCH', body })
+        : await api<Meeting>(`/api/projects/${primaryId}/meetings`, { method: 'POST', body });
       onSaved(saved);
     } catch (error) {
       applyFieldErrors(error, setErrors);
@@ -92,6 +95,10 @@ export function MeetingForm({ projectId, meeting, onClose, onSaved }: { projectI
     <Modal title={meeting ? 'Editar reunión' : 'Nueva reunión'} onClose={onClose} wide>
       <form onSubmit={submit} className="space-y-4" noValidate>
         <FormMessage message={errors.message ?? otherError} />
+        {availableProjects && availableProjects.length > 0 && <>
+          {!meeting && <FormField label="Proyecto principal"><select className={inputClass} value={primaryId} onChange={(event) => { setPrimaryId(event.target.value); setProjectIds((ids) => [...new Set([...ids, event.target.value])]); setUserIds([]); setStakeholderIds([]); setAgreements([]); }}>{availableProjects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></FormField>}
+          <fieldset><legend className="mb-1 text-sm font-medium text-ink">Proyectos tratados</legend><div className="flex flex-wrap gap-x-4 gap-y-2">{availableProjects.map((project) => <label key={project.id} className="flex items-center gap-2 text-sm text-ink"><input type="checkbox" checked={projectIds.includes(project.id)} disabled={project.id === primaryId} onChange={() => setProjectIds((ids) => toggle(ids, project.id))} />{project.name}</label>)}</div><p className="mt-1 text-xs text-ink-soft">El acta y los acuerdos se administran desde el proyecto principal.</p>{errors.fields.projectIds && <p className="text-sm text-danger">{errors.fields.projectIds}</p>}</fieldset>
+        </>}
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label="Título" error={errors.fields.title}>
             <input className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} />

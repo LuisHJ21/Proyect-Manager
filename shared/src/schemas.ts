@@ -276,6 +276,7 @@ const agreementSchema = z.object({
 export const meetingSchema = z.object({
   title: shortText('Escribe el título de la reunión'),
   date: calendarDateSchema,
+  projectIds: z.array(z.string()).min(1).optional(),
   notes: longText().default(''),
   userIds: z.array(z.string()).default([]),
   stakeholderIds: z.array(z.string()).default([]),
@@ -284,6 +285,7 @@ export const meetingSchema = z.object({
 export const updateMeetingSchema = z.object({
   title: shortText('Escribe el título de la reunión').optional(),
   date: calendarDateSchema.optional(),
+  projectIds: z.array(z.string()).min(1).optional(),
   notes: longText().optional(),
   userIds: z.array(z.string()).optional(),
   stakeholderIds: z.array(z.string()).optional(),

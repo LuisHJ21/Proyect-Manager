@@ -3,6 +3,7 @@ import {
   ACTIVE_PROJECT_STATUS,
   type DependencyType,
   assigneesSchema,
+  externalPersonSchema,
   commentSchema,
   createTaskSchema,
   isDateOrderValid,
@@ -73,7 +74,29 @@ async function replaceAssignees(tx: Prisma.TransactionClient, taskId: string, us
   await tx.taskAssignee.createMany({ data: userIds.map((userId) => ({ taskId, userId })) });
 }
 
+async function assertExternalPeople(prisma: PrismaClient, projectId: string, ids: string[]) {
+  const unique = [...new Set(ids)];
+  if (await prisma.externalPerson.count({ where: { id: { in: unique }, projectId } }) !== unique.length) throw fieldError('externalAssigneeIds', 'Selecciona personas externas de este proyecto');
+  return unique;
+}
+
+async function replaceExternalAssignees(tx: Prisma.TransactionClient, taskId: string, ids: string[]) {
+  await tx.taskExternalAssignee.deleteMany({ where: { taskId } });
+  if (ids.length) await tx.taskExternalAssignee.createMany({ data: ids.map((externalPersonId) => ({ taskId, externalPersonId })) });
+}
+
 export function taskRoutes(app: App) {
+
+  app.get('/api/projects/:id/external-people', async (c) => {
+    const project = await requireProjectAccess(c, c.req.param('id'), 'tasks', 'write');
+    return c.json(await c.var.deps.prisma.externalPerson.findMany({ where: { projectId: project.id }, orderBy: { name: 'asc' } }));
+  });
+
+  app.post('/api/projects/:id/external-people', async (c) => {
+    const project = await requireProjectAccess(c, c.req.param('id'), 'tasks', 'write');
+    const input = externalPersonSchema.parse(await readBody(c));
+    return c.json(await c.var.deps.prisma.externalPerson.create({ data: { ...input, projectId: project.id } }), 201);
+  });
 
   const loadDto = async (prisma: PrismaClient, taskId: string, includeCost: boolean) => {
     const task = await prisma.task.findUniqueOrThrow({ where: { id: taskId }, include: taskInclude });
@@ -108,10 +131,11 @@ export function taskRoutes(app: App) {
   app.post('/api/projects/:id/tasks', async (c) => {
     const { prisma } = c.var.deps;
     const project = await requireProjectAccess(c, c.req.param('id'), 'tasks', 'write');
-    const { assigneeIds, predecessorIds, ...input } = createTaskSchema.parse(await readBody(c));
+    const { assigneeIds, externalAssigneeIds, predecessorIds, ...input } = createTaskSchema.parse(await readBody(c));
     assertDatesWithinProject(project, input);
     await assertMilestone(c.var.deps.prisma, project.id, input.milestoneId);
     const userIds = await assertAssignable(c.var.deps.prisma, project.id, assigneeIds, 'assigneeIds');
+    const externalIds = await assertExternalPeople(prisma, project.id, externalAssigneeIds);
     await assertParent(prisma, { projectId: project.id }, input.parentId);
     await assertParentDates(prisma, input.parentId, { startDate: input.startDate ?? null, dueDate: input.dueDate ?? null });
     await assertDeliverable(prisma, project.id, input.deliverableId);
@@ -125,7 +149,7 @@ export function taskRoutes(app: App) {
     const task = await prisma.$transaction(async (tx) => {
       const position = await nextPosition(tx, project.id, input.parentId ?? null);
       const created = await tx.task.create({
-        data: { ...input, position, projectId: project.id, assignees: { create: userIds.map((userId) => ({ userId })) } },
+        data: { ...input, position, projectId: project.id, assignees: { create: userIds.map((userId) => ({ userId })) }, externalAssignees: { create: externalIds.map((externalPersonId) => ({ externalPersonId })) } },
         include: taskInclude,
       });
       if (uniquePredecessors.length) await tx.taskDependency.createMany({ data: uniquePredecessors.map((predecessorId) => ({ predecessorId, successorId: created.id })) });
@@ -193,12 +217,13 @@ export function taskRoutes(app: App) {
   app.patch('/api/tasks/:id', async (c) => {
     const { prisma } = c.var.deps;
     const task = await requireTaskPm(c, c.req.param('id'));
-    const { status: _status, progress: _progress, assigneeIds, version, ...input } = updateTaskSchema.parse(await readBody(c));
+    const { status: _status, progress: _progress, assigneeIds, externalAssigneeIds, version, ...input } = updateTaskSchema.parse(await readBody(c));
     const isSummary = await isSummaryTask(prisma, task.id);
     if (isSummary) {
       // Una padre no tiene trabajo propio: estos campos salen de sus subtareas.
       const own: [string, boolean][] = [
         ['assigneeIds', (assigneeIds?.length ?? 0) > 0],
+        ['externalAssigneeIds', (externalAssigneeIds?.length ?? 0) > 0],
         ['plannedCostCents', (input.plannedCostCents ?? 0) > 0],
         ['estimatedHours', (input.estimatedHours ?? 0) > 0],
       ];
@@ -216,6 +241,7 @@ export function taskRoutes(app: App) {
     if (startDate !== task.startDate || dueDate !== task.dueDate) await assertTaskDependencyDates(prisma, task.id, { startDate, dueDate });
     await assertMilestone(c.var.deps.prisma, task.projectId, input.milestoneId);
     const userIds = assigneeIds && (await assertAssignable(c.var.deps.prisma, task.projectId, assigneeIds, 'assigneeIds', task.id));
+    const externalIds = externalAssigneeIds && await assertExternalPeople(prisma, task.projectId, externalAssigneeIds);
     const before = userIds ? await assigneeIdsOf(prisma, task.id) : [];
     const parentChanged = input.parentId !== undefined && input.parentId !== task.parentId;
     if (parentChanged) await assertParent(prisma, task, input.parentId);
@@ -240,6 +266,7 @@ export function taskRoutes(app: App) {
       if (count === 0) throw editConflict();
       if (parentChanged) await becomeSummary(tx, input.parentId);
       if (userIds) await replaceAssignees(tx, task.id, userIds);
+      if (externalIds) await replaceExternalAssignees(tx, task.id, externalIds);
     });
     if (userIds) await notifyNewAssignees(c, { ...task, title: input.title ?? task.title }, before, userIds);
     return c.json(await loadDto(c.var.deps.prisma, task.id, true));

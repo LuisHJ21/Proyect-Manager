@@ -313,6 +313,9 @@ export function TaskDetailPage() {
                   </span>
                 )}
               </Property>
+              {(task.externalAssignees?.length ?? 0) > 0 && <Property label="Responsables externos">
+                <span className="flex flex-col items-end gap-1.5">{task.externalAssignees!.map((person) => <span key={person.id} className="text-right">{person.name}{person.area ? ` · ${person.area}` : ''}</span>)}</span>
+              </Property>}
               <Property label="Prioridad">
                 <Badge tone={PRIORITY_TONE[task.priority]}>{LABELS.priority[task.priority]}</Badge>
               </Property>

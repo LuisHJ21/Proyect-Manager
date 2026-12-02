@@ -1,7 +1,7 @@
 import { addDays, LABELS, PRIORITY, type Priority } from '@pm/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
-import { api, EDIT_CONFLICT_NOTICE, isEditConflict } from '../../api/client';
+import { api, EDIT_CONFLICT_NOTICE, errorMessage, isEditConflict } from '../../api/client';
 import type { DeliverableRow, Member, Milestone, Project, Task } from '../../api/types';
 import { deliverablesKey } from '../deliverables/DeliverableForm';
 import { Modal } from '../ConfirmDialog';
@@ -10,12 +10,14 @@ import { membersKey } from '../project/MembersPanel';
 import { INVALID_MONEY_MESSAGE, MoneyInput } from '../MoneyInput';
 import { registerKey } from '../RegisterTable';
 import { Button, inputClass } from '../ui';
+import { useToast } from '../Toast';
 import { refreshTaskData, tasksKey } from './taskQueries';
 
 const SUMMARY_NOTE = 'Se calcula con sus subtareas';
 
 export function TaskForm({ projectId, task, onClose }: { projectId: string; task?: Task; onClose: () => void }) {
   const queryClient = useQueryClient();
+  const toast = useToast();
   const members = useQuery({ queryKey: membersKey(projectId), queryFn: () => api<Member[]>(`/api/projects/${projectId}/members`) });
   const milestones = useQuery({
     queryKey: registerKey(projectId, 'milestones'),
@@ -25,6 +27,7 @@ export function TaskForm({ projectId, task, onClose }: { projectId: string; task
   const project = useQuery({ queryKey: ['project', projectId, 'detail'], queryFn: () => api<Project>(`/api/projects/${projectId}`) });
   const allTasks = useQuery({ queryKey: tasksKey(projectId), queryFn: () => api<Task[]>(`/api/projects/${projectId}/tasks`) });
   const deliverables = useQuery({ queryKey: deliverablesKey(projectId), queryFn: () => api<DeliverableRow[]>(`/api/projects/${projectId}/deliverables`) });
+  const externalPeople = useQuery({ queryKey: ['project', projectId, 'external-people'], queryFn: () => api<{ id: string; name: string; area: string }[]>(`/api/projects/${projectId}/external-people`) });
   // Las fechas de una tarea padre son límites fijos para sus subtareas.
   const isSummary = task?.isSummary ?? false;
   const [title, setTitle] = useState(task?.title ?? '');
@@ -35,6 +38,11 @@ export function TaskForm({ projectId, task, onClose }: { projectId: string; task
   const [milestoneId, setMilestoneId] = useState(task?.milestoneId ?? '');
   const [plannedCostCents, setPlannedCostCents] = useState<number | null>(task?.plannedCostCents ?? 0);
   const [assigneeIds, setAssigneeIds] = useState<string[]>(task?.assignees.map((a) => a.id) ?? []);
+  const [externalAssigneeIds, setExternalAssigneeIds] = useState<string[]>(task?.externalAssignees?.map((a) => a.id) ?? []);
+  const [externalName, setExternalName] = useState('');
+  const [externalArea, setExternalArea] = useState('');
+  const [externalBusy, setExternalBusy] = useState(false);
+  const [externalError, setExternalError] = useState('');
   const [hours, setHours] = useState(task?.estimatedHours != null ? String(task.estimatedHours).replace('.', ',') : '');
   const [parentId, setParentId] = useState(task?.parentId ?? '');
   const [predecessorIds, setPredecessorIds] = useState<string[]>([]);
@@ -80,6 +88,7 @@ export function TaskForm({ projectId, task, onClose }: { projectId: string; task
     setMilestoneId(fresh.milestoneId ?? '');
     setPlannedCostCents(fresh.plannedCostCents ?? 0);
     setAssigneeIds(fresh.assignees.map((a) => a.id));
+    setExternalAssigneeIds(fresh.externalAssignees?.map((a) => a.id) ?? []);
     setHours(fresh.estimatedHours != null ? String(fresh.estimatedHours).replace('.', ',') : '');
     setParentId(fresh.parentId ?? '');
     setDeliverableId(fresh.deliverableId ?? '');
@@ -101,7 +110,7 @@ export function TaskForm({ projectId, task, onClose }: { projectId: string; task
       setErrors({ fields: { estimatedHours: 'Escribe las horas, por ejemplo 12,5' } });
       return;
     }
-    const own = isSummary ? { startDate: startDate || null, dueDate: dueDate || null } : { startDate: startDate || null, dueDate: dueDate || null, plannedCostCents, assigneeIds, estimatedHours };
+    const own = isSummary ? { startDate: startDate || null, dueDate: dueDate || null } : { startDate: startDate || null, dueDate: dueDate || null, plannedCostCents, assigneeIds, externalAssigneeIds, estimatedHours };
     // Padre y entregable solo viajan si cambiaron.
     const tree = {
       ...((parentId || null) !== (task?.parentId ?? null) ? { parentId: parentId || null } : {}),
@@ -115,6 +124,7 @@ export function TaskForm({ projectId, task, onClose }: { projectId: string; task
         await api(`/api/projects/${projectId}/tasks`, { method: 'POST', body: { ...fields, predecessorIds } });
       }
       await refreshTaskData(queryClient, projectId, task?.id);
+      toast.success(task ? 'Tarea actualizada' : 'Tarea creada');
       onClose();
     } catch (error) {
       if (task && isEditConflict(error)) {
@@ -123,9 +133,25 @@ export function TaskForm({ projectId, task, onClose }: { projectId: string; task
       } else {
         applyFieldErrors(error, setErrors);
       }
+      toast.error(errorMessage(error));
     } finally {
       setBusy(false);
     }
+  };
+
+  const addExternal = async () => {
+    if (!externalName.trim()) { setExternalError('Escribe el nombre'); return; }
+    setExternalBusy(true);
+    setExternalError('');
+    try {
+      const person = await api<{ id: string }>(`/api/projects/${projectId}/external-people`, { method: 'POST', body: { name: externalName, area: externalArea } });
+      setExternalAssigneeIds((ids) => [...ids, person.id]);
+      setExternalName('');
+      setExternalArea('');
+      void queryClient.invalidateQueries({ queryKey: ['project', projectId, 'external-people'] });
+      toast.success('Responsable externo añadido');
+    } catch (error) { setExternalError(errorMessage(error)); toast.error(errorMessage(error)); }
+    finally { setExternalBusy(false); }
   };
 
   return (
@@ -220,6 +246,12 @@ export function TaskForm({ projectId, task, onClose }: { projectId: string; task
           )}
         </fieldset>
         )}
+        {!isSummary && <fieldset className="space-y-2 rounded-lg border border-line p-3 sm:col-span-2"><legend className="px-1 text-sm font-medium text-ink-nav">Responsables de otras áreas · sin acceso al sistema</legend>
+          <div className="flex flex-wrap gap-3">{externalPeople.data?.map((person) => <label key={person.id} className="flex items-center gap-2 text-sm text-ink-nav"><input type="checkbox" checked={externalAssigneeIds.includes(person.id)} onChange={() => setExternalAssigneeIds((ids) => ids.includes(person.id) ? ids.filter((id) => id !== person.id) : [...ids, person.id])} />{person.name}{person.area ? ` · ${person.area}` : ''}</label>)}</div>
+          {externalPeople.data?.length === 0 && <p className="text-xs text-ink-soft">Aún no hay personas externas registradas en este proyecto.</p>}
+          <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"><input className={inputClass} aria-label="Nombre de persona externa" placeholder="Nombre" value={externalName} onChange={(event) => setExternalName(event.target.value)} /><input className={inputClass} aria-label="Área de persona externa" placeholder="Área o departamento" value={externalArea} onChange={(event) => setExternalArea(event.target.value)} /><Button variant="secondary" disabled={externalBusy} onClick={() => void addExternal()}>Añadir persona</Button></div>
+          {externalError && <p role="alert" className="text-xs text-risk-fg">{externalError}</p>}{errors.fields.externalAssigneeIds && <p className="text-xs text-risk-fg">{errors.fields.externalAssigneeIds}</p>}
+        </fieldset>}
         <div className="flex justify-end gap-2 sm:col-span-2">
           <Button variant="secondary" onClick={onClose}>
             Cancelar

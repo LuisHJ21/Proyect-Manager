@@ -15,20 +15,22 @@ export function dashboardRoutes(app: App) {
     const { prisma } = c.var.deps;
     const projects = await prisma.project.findMany({
       where: { status: { in: [...ACTIVE_PROJECT_STATUS] } },
-      select: { id: true, name: true, members: { where: { user: { active: true, role: { in: ['PM', 'COLLABORATOR'] } } }, select: { user: { select: { id: true, name: true } } } } },
+      select: { id: true, name: true, members: { where: { user: { active: true, role: { in: ['PM', 'COLLABORATOR'] } } }, select: { user: { select: { id: true, name: true } } } }, externalPeople: { select: { id: true, name: true, area: true } } },
       orderBy: { name: 'asc' },
     });
     const tasks = await prisma.task.findMany({
       where: { projectId: { in: projects.map((project) => project.id) }, ...leafWhere },
-      select: { id: true, title: true, projectId: true, status: true, priority: true, startDate: true, dueDate: true, estimatedHours: true, assignees: { select: { userId: true } } },
+      select: { id: true, title: true, projectId: true, status: true, priority: true, startDate: true, dueDate: true, estimatedHours: true, assignees: { select: { userId: true } }, externalAssignees: { select: { externalPersonId: true } } },
       orderBy: [{ dueDate: { sort: 'asc', nulls: 'last' } }, { title: 'asc' }],
     });
     return c.json({
       projects: projects.map(({ id, name }) => ({ id, name })),
-      users: [...new Map(projects.flatMap((project) => project.members.map((member) => [member.user.id, member.user] as const))).values()]
-        .map((user) => ({ ...user, projectIds: projects.filter((project) => project.members.some((member) => member.user.id === user.id)).map((project) => project.id) }))
-        .sort((a, b) => a.name.localeCompare(b.name)),
-      tasks: tasks.map(({ estimatedHours, assignees, ...task }) => ({ ...task, estimatedHours: estimatedHours === null ? null : Number(estimatedHours), assigneeIds: assignees.map((assignee) => assignee.userId) })),
+      users: [
+        ...[...new Map(projects.flatMap((project) => project.members.map((member) => [member.user.id, member.user] as const))).values()]
+          .map((user) => ({ ...user, kind: 'INTERNAL' as const, projectIds: projects.filter((project) => project.members.some((member) => member.user.id === user.id)).map((project) => project.id) })),
+        ...projects.flatMap((project) => project.externalPeople.map((person) => ({ id: `external:${person.id}`, name: person.name, area: person.area, kind: 'EXTERNAL' as const, projectIds: [project.id] }))),
+      ].sort((a, b) => a.name.localeCompare(b.name)),
+      tasks: tasks.map(({ estimatedHours, assignees, externalAssignees, ...task }) => ({ ...task, estimatedHours: estimatedHours === null ? null : Number(estimatedHours), assigneeIds: [...assignees.map((assignee) => assignee.userId), ...externalAssignees.map((assignee) => `external:${assignee.externalPersonId}`)] })),
     });
   });
 

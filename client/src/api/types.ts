@@ -90,7 +90,7 @@ export type ProjectPauseEntry = { pausedOn: string | null; resumedOn: string | n
 
 export type TeamWorkload = {
   projects: { id: string; name: string }[];
-  users: { id: string; name: string; projectIds: string[] }[];
+  users: { id: string; name: string; projectIds: string[]; kind: 'INTERNAL' | 'EXTERNAL'; area?: string }[];
   tasks: { id: string; title: string; projectId: string; status: TaskStatus; priority: Priority; startDate: string | null; dueDate: string | null; estimatedHours: number | null; assigneeIds: string[] }[];
 };
 
@@ -207,6 +207,7 @@ export type Task = {
   windowEndDate?: string | null;
   progress: number;
   assignees: PersonRef[];
+  externalAssignees?: (PersonRef & { area: string })[];
   predecessorIds: string[];
   predecessors: { id: string; type: import('@pm/shared').DependencyType; lagDays: number }[];
   successorCount: number;

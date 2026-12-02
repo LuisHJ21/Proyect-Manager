@@ -47,6 +47,7 @@ export function TaskCardBody({ task, parent }: { task: Task; parent?: { wbsCode:
         </div>
       )}
       {task.stepsTotal > 0 && <StepCount task={task} />}
+      {(task.externalAssignees?.length ?? 0) > 0 && <p className="text-xs text-ink-soft">Externos: {task.externalAssignees!.map((person) => person.name).join(', ')}</p>}
       <div className="flex items-center gap-3 text-xs text-ink-soft">
         {task.dueDate && (
           <span className="flex items-center gap-1 whitespace-nowrap">

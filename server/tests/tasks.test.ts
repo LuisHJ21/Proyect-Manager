@@ -31,6 +31,37 @@ describe('tareas', () => {
     }
   });
 
+  it('el PM asigna una tarea a alguien externo sin crearle acceso al sistema', async () => {
+    const peopleUrl = `/api/projects/${project.id}/external-people`;
+    expect((await ctx.as(ana).post(peopleUrl, { name: 'María', area: 'Compras' })).statusCode).toBe(403);
+    const personResponse = await ctx.as(pm).post(peopleUrl, { name: 'María', area: 'Compras' });
+    expect(personResponse.statusCode).toBe(201);
+    const person = personResponse.json();
+    const created = await ctx.as(pm).post(`/api/projects/${project.id}/tasks`, { title: 'Adquirir licencias', dueDate: '2026-12-15', externalAssigneeIds: [person.id] });
+    expect(created.statusCode).toBe(201);
+    expect(created.json().externalAssignees).toEqual([{ id: person.id, name: 'María', area: 'Compras' }]);
+    expect((await ctx.as(ana).get(`/api/tasks/${created.json().id}`)).statusCode).toBe(404);
+    const updated = await ctx.as(pm).patch(`/api/tasks/${created.json().id}`, { externalAssigneeIds: [], version: created.json().version });
+    expect(updated.statusCode).toBe(200);
+    expect(updated.json().externalAssignees).toEqual([]);
+    const reassigned = await ctx.as(pm).patch(`/api/tasks/${created.json().id}`, { externalAssigneeIds: [person.id], version: updated.json().version });
+    expect(reassigned.json().externalAssignees).toHaveLength(1);
+    const progress = await ctx.as(pm).patch(progressUrl(created.json().id), { status: 'DONE', progress: 100 });
+    expect(progress.statusCode).toBe(200);
+    expect(progress.json().status).toBe('DONE');
+    const workload = (await ctx.as(pm).get('/api/team-workload')).json();
+    expect(workload.users).toEqual(expect.arrayContaining([expect.objectContaining({ id: `external:${person.id}`, kind: 'EXTERNAL', area: 'Compras' })]));
+    expect(workload.tasks).toEqual(expect.arrayContaining([expect.objectContaining({ id: created.json().id, assigneeIds: [`external:${person.id}`] })]));
+  });
+
+  it('no permite asignar una persona externa de otro proyecto', async () => {
+    const other = await ctx.makeProject();
+    const person = await ctx.prisma.externalPerson.create({ data: { projectId: other.id, name: 'María', area: 'Compras' } });
+    const response = await ctx.as(pm).post(`/api/projects/${project.id}/tasks`, { title: 'Adquirir licencias', externalAssigneeIds: [person.id] });
+    expect(response.statusCode).toBe(400);
+    expect(response.json().error.fields.externalAssigneeIds).toBeTruthy();
+  });
+
   it('me/tasks incluye el nombre del proyecto y omite las de otros', async () => {
     await ctx.makeTask(project.id, { title: 'Ajena', assignees: [beto] });
     await ctx.makeTask(project.id, { title: 'Mía', assignees: [ana] });

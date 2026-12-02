@@ -121,6 +121,7 @@ export function TaskList({ tasks, matches, emptyText, canMove = false, onMove, o
                 </td>
                 <td className="px-3 py-3 align-top">
                   <AvatarStack people={task.assignees} />
+                  {(task.externalAssignees?.length ?? 0) > 0 && <p className="mt-1 text-xs text-ink-soft">Externos: {task.externalAssignees!.map((person) => person.name).join(', ')}</p>}
                 </td>
                 <td className="px-3 py-3 align-top">
                   <Badge tone={STATUS_TONE[task.status]}>{LABELS.taskStatus[task.status]}</Badge>

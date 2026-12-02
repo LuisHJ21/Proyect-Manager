@@ -381,6 +381,7 @@ export const createTaskSchema = z
   .object({
     title: shortText('Escribe el título'),
     assigneeIds: z.array(z.string()).default([]),
+    externalAssigneeIds: z.array(z.string()).default([]),
     predecessorIds: z.array(z.string()).max(100, 'Demasiadas predecesoras').default([]),
     ...taskCommonFields,
   })
@@ -394,11 +395,13 @@ export const updateTaskSchema = z.object({
   title: shortText('Escribe el título').optional(),
   ...taskCommonFields,
   assigneeIds: z.array(z.string()).optional(),
+  externalAssigneeIds: z.array(z.string()).optional(),
   version: versionField,
   status: z.undefined({ message: useProgressRoute }),
   progress: z.undefined({ message: useProgressRoute }),
 });
 export const assigneesSchema = z.object({ userIds: z.array(z.string()) });
+export const externalPersonSchema = z.object({ name: shortText('Escribe el nombre'), area: shortText().default('') });
 export const moveTaskSchema = z.union([
   z.object({ direction: z.enum(['up', 'down'], { message: 'Usa up o down' }) }),
   z.object({ targetId: z.string().min(1) }),

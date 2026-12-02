@@ -8,6 +8,7 @@ export type TaskTree = { nodes: Map<string, WbsNode>; byId: Map<string, WbsTask>
 
 export const taskInclude = {
   assignees: { include: { user: { select: { id: true, name: true } } } },
+  externalAssignees: { include: { externalPerson: { select: { id: true, name: true, area: true } } } },
   predecessors: { include: { predecessor: { select: { id: true, title: true, status: true, startDate: true, dueDate: true } } } },
   steps: { select: { done: true } },
   _count: { select: { successors: true, comments: true } },
@@ -18,7 +19,7 @@ export type TaskWarning = 'predecessor_not_done' | 'date_conflict';
 
 /** El costo planeado solo se envía al Project Manager, y como número: un BigInt no se puede convertir a JSON. */
 export function toTaskDto(task: TaskWithRelations, includeCost: boolean, tree: TaskTree) {
-  const { assignees, predecessors, steps, _count, plannedCostCents, estimatedHours, ...fields } = task;
+  const { assignees, externalAssignees, predecessors, steps, _count, plannedCostCents, estimatedHours, ...fields } = task;
   // Solo espera lo que de verdad la retiene según el tipo de dependencia.
   const waitingOn = predecessors
     .filter((p) => isBlocking(p.type, p.predecessor.status))
@@ -50,6 +51,7 @@ export function toTaskDto(task: TaskWithRelations, includeCost: boolean, tree: T
     childCount,
     isSummary: childCount > 0,
     assignees: assignees.map((a) => a.user),
+    externalAssignees: externalAssignees.map((a) => a.externalPerson),
     predecessorIds: predecessors.map((p) => p.predecessorId),
     predecessors: predecessors.map((p) => ({ id: p.predecessorId, type: p.type, lagDays: p.lagDays })),
     successorCount: _count.successors,

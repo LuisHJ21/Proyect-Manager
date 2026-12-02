@@ -32,11 +32,11 @@ const plural = (count: number, one: string, many: string) => (count === 1 ? `1 $
 async function ownWork(db: Db, taskId: string): Promise<string[]> {
   const task = await db.task.findUniqueOrThrow({
     where: { id: taskId },
-    select: { plannedCostCents: true, _count: { select: { assignees: true, steps: true, expenses: true, predecessors: true, successors: true } } },
+    select: { plannedCostCents: true, _count: { select: { assignees: true, externalAssignees: true, steps: true, expenses: true, predecessors: true, successors: true } } },
   });
-  const { assignees, steps, expenses, predecessors, successors } = task._count;
+  const { assignees, externalAssignees, steps, expenses, predecessors, successors } = task._count;
   return [
-    ...(assignees > 0 ? ['responsables'] : []),
+    ...(assignees + externalAssignees > 0 ? ['responsables'] : []),
     ...(task.plannedCostCents > 0n ? ['costo planeado'] : []),
     ...(steps > 0 ? [plural(steps, 'paso', 'pasos')] : []),
     ...(expenses > 0 ? [plural(expenses, 'gasto', 'gastos')] : []),

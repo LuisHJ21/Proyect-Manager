@@ -140,6 +140,7 @@ model Project {
   statusReports    StatusReport[]
   communications   CommunicationItem[]
   meetings         Meeting[]
+  externalPeople   ExternalPerson[]
   requirements     Requirement[]
   qualityMetrics   QualityMetric[]
   assumptions      Assumption[]
@@ -258,6 +259,7 @@ model Task {
   children          Task[]             @relation("TaskTree")
   deliverable       Deliverable?       @relation(fields: [deliverableId], references: [id], onDelete: SetNull)
   assignees         TaskAssignee[]
+  externalAssignees TaskExternalAssignee[]
   predecessors      TaskDependency[]   @relation("successor")
   successors        TaskDependency[]   @relation("predecessor")
   comments          TaskComment[]
@@ -297,6 +299,31 @@ model TaskAssignee {
 
   @@id([taskId, userId])
   @@index([userId])
+}
+
+model ExternalPerson {
+  id        String   @id @default(cuid())
+  projectId String
+  name      String
+  area      String   @default("")
+  createdAt DateTime @default(now())
+
+  project     Project                @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignments TaskExternalAssignee[]
+
+  @@index([projectId])
+}
+
+model TaskExternalAssignee {
+  taskId           String
+  externalPersonId String
+  createdAt        DateTime @default(now())
+
+  task           Task           @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  externalPerson ExternalPerson @relation(fields: [externalPersonId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, externalPersonId])
+  @@index([externalPersonId])
 }
 
 model TaskDependency {

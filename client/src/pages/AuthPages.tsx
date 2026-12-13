@@ -29,7 +29,7 @@ function AuthCard({
         <div className="mb-6 flex items-center justify-center gap-3 text-ink">
           <span className="font-bold text-4xl tracking-tighter">
             JL
-            <span className="text-[#75ddc9]">.</span>
+            <span className="text-brand-accent">.</span>
           </span>
           <span className="text-ink text-2xl">|</span>
           <span className="max-[380px]:hidden font-display text-4xl font-bold">

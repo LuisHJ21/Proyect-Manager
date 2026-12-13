@@ -23,15 +23,14 @@ const render = (milestones: object[]) => {
 };
 
 describe('hitos', () => {
-  it('tiene una sección propia y propone un hito editable con fecha elegida por el PM', async () => {
+  it('tiene una sección propia y añade un hito con fecha elegida por el PM', async () => {
     const api = render([]);
     const user = userEvent.setup();
     await user.click(await screen.findByRole('link', { name: 'Hitos' }));
-    expect(await screen.findByRole('button', { name: 'Añadir hito' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Usar Acta y objetivos aprobados' }));
+    await user.click(await screen.findByRole('button', { name: 'Añadir hito' }));
     const dialog = within(screen.getByRole('dialog', { name: 'Añadir hito' }));
-    expect(dialog.getByLabelText('Nombre')).toHaveValue('Acta y objetivos aprobados');
     expect(dialog.getByLabelText('Fecha límite')).toHaveValue('');
+    await user.type(dialog.getByLabelText('Nombre'), 'Acta y objetivos aprobados');
     await user.type(dialog.getByLabelText('Fecha límite'), '2026-12-01');
     await user.click(dialog.getByRole('button', { name: 'Guardar' }));
     await waitFor(() => expect(api.calls.find((call) => call.key === 'POST /api/projects/p1/milestones')?.body).toEqual({ name: 'Acta y objetivos aprobados', dueDate: '2026-12-01', status: 'PENDING' }));

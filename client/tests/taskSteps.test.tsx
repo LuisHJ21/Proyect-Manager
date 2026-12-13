@@ -92,9 +92,9 @@ describe('pasos en el detalle', () => {
     await waitFor(() => expect(api.calls.some((c) => c.key === 'DELETE /api/tasks/t1/steps/s2')).toBe(true));
   });
 
-  it('el colaborador asignado solo marca', async () => {
+  it('el colaborador asignado añade y marca, pero no elimina', async () => {
     const { api, section, user } = await open({ 'PATCH /api/tasks/t1/steps/s2': {} }, detail(), collaborator);
-    expect(section.queryByLabelText('Nuevo paso')).not.toBeInTheDocument();
+    expect(section.getByLabelText('Nuevo paso')).toBeInTheDocument();
     expect(section.queryByRole('button', { name: 'Eliminar paso Pruebas' })).not.toBeInTheDocument();
     await user.click(section.getByRole('checkbox', { name: 'Pruebas' }));
     await waitFor(() => expect(api.calls.find((c) => c.key === 'PATCH /api/tasks/t1/steps/s2')?.body).toEqual({ done: true }));

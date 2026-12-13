@@ -23,12 +23,12 @@ describe('carga de equipo', () => {
     expect(ana.getByRole('link', { name: 'Construir local' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Entrega anterior' })).not.toBeInTheDocument();
     const user = userEvent.setup();
-    await user.selectOptions(screen.getByLabelText('Filtrar por usuario'), 'a');
+    await user.selectOptions(screen.getByLabelText('Filtrar por persona'), 'a');
     await user.selectOptions(screen.getByLabelText('Filtrar por proyecto'), 'p2');
     expect(screen.queryByRole('region', { name: 'Tareas de Beto' })).not.toBeInTheDocument();
     expect(ana.queryByRole('link', { name: 'Diseñar interfaz' })).not.toBeInTheDocument();
     expect(ana.getByRole('link', { name: 'Construir local' })).toBeInTheDocument();
-    await user.selectOptions(screen.getByLabelText('Filtrar por usuario'), 'b');
+    await user.selectOptions(screen.getByLabelText('Filtrar por persona'), 'b');
     await user.selectOptions(screen.getByLabelText('Filtrar por estado'), 'ALL');
     expect(screen.getByRole('link', { name: 'Entrega anterior' })).toBeInTheDocument();
   });

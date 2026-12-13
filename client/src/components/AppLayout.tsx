@@ -73,7 +73,7 @@ function Brand() {
       </span> */}
       <span className="font-bold text-2xl tracking-tighter">
         JL
-        <span className="text-[#75ddc9]">.</span>
+        <span className="text-brand-accent">.</span>
       </span>
 
       <span className="text-ink text-lg">|</span>
@@ -265,7 +265,7 @@ function CompactSidebar({
         {/* <LayoutDashboard size={18} aria-hidden="true" /> */}
         <span className="font-bold text-2xl tracking-tighter">
           JL
-          <span className="text-[#75ddc9]">.</span>
+          <span className="text-brand-accent">.</span>
         </span>
       </Link>
       <nav

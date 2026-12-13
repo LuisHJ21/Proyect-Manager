@@ -36,6 +36,8 @@ const ROUTE_SECTION: Record<string, Section> = {
   'PATCH /api/tasks/:id/progress': 'tasks',
   'PUT /api/tasks/:id/assignees': 'tasks',
   'POST /api/tasks/:id/steps': 'tasks',
+  'GET /api/projects/:id/external-people': 'tasks',
+  'POST /api/projects/:id/external-people': 'tasks',
   'PATCH /api/tasks/:id/steps/:stepId': 'tasks',
   'DELETE /api/tasks/:id/steps/:stepId': 'tasks',
   'POST /api/tasks/:id/dependencies': 'tasks',
@@ -181,6 +183,7 @@ const FINE_GRAINED = new Set([
   'POST /api/tasks/:id/time-entries',
   'PATCH /api/tasks/:id/time-entries/:entryId',
   'DELETE /api/tasks/:id/time-entries/:entryId',
+  'POST /api/tasks/:id/steps',
   'PATCH /api/tasks/:id/steps/:stepId',
   'POST /api/tasks/:id/attachments',
   'POST /api/projects/:id/incidents',
@@ -190,7 +193,7 @@ const FINE_GRAINED = new Set([
 ]);
 
 /** Lecturas reservadas al PM aunque la sección se lea: herramientas de gestión. */
-const PM_ONLY_READS = new Set(['GET /api/projects/:id/members/:userId/impact', 'GET /api/tasks/:id/reschedule', 'GET /api/projects/:id/status-reports/draft', 'GET /api/projects/:id/pause-impact', 'GET /api/projects/:id/resume-preview', 'GET /api/projects/:id/pauses']);
+const PM_ONLY_READS = new Set(['GET /api/projects/:id/members/:userId/impact', 'GET /api/tasks/:id/reschedule', 'GET /api/projects/:id/status-reports/draft', 'GET /api/projects/:id/pause-impact', 'GET /api/projects/:id/resume-preview', 'GET /api/projects/:id/pauses', 'GET /api/projects/:id/external-people']);
 
 const isProjectRoute = (url: string) => /^\/api\/(projects\/:id|tasks\/:id)(\/|$)/.test(url);
 

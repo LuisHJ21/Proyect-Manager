@@ -232,13 +232,16 @@ describe('EDT: jerarquía de tareas', () => {
       expect(list[1]).toMatchObject({ wbsCode: '1.1', isSummary: false, childCount: 0, parentId: parent.id });
     });
 
-    it('el colaborador recibe el resumen sin costo', async () => {
-      const [p] = (await ctx.as(ana).get(tasksUrl())).json();
-      expect(p).toMatchObject({ wbsCode: '1', progress: 25, status: 'IN_PROGRESS', dueDate: '2026-03-20' });
-      expect(p).not.toHaveProperty('plannedCostCents');
-      const detail = (await ctx.as(ana).get(`/api/tasks/${parent.id}`)).json();
-      expect(detail).toMatchObject({ wbsCode: '1', progress: 25 });
+    it('el colaborador ve solo sus tareas, sin costo', async () => {
+      await ctx.prisma.taskAssignee.create({ data: { taskId: h2.id, userId: ana.id } });
+      const list = (await ctx.as(ana).get(tasksUrl())).json();
+      expect(list.map((t: { title: string }) => t.title)).toEqual(['H2']);
+      expect(list[0]).toMatchObject({ wbsCode: '1.2', parentId: parent.id, dueDate: '2026-03-20' });
+      expect(list[0]).not.toHaveProperty('plannedCostCents');
+      const detail = (await ctx.as(ana).get(`/api/tasks/${h2.id}`)).json();
+      expect(detail).toMatchObject({ wbsCode: '1.2' });
       expect(detail).not.toHaveProperty('plannedCostCents');
+      expect((await ctx.as(ana).get(`/api/tasks/${parent.id}`)).statusCode).toBe(404);
     });
 
     it('el detalle trae antecesoras y subtareas', async () => {

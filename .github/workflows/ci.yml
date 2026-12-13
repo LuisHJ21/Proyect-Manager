@@ -1,0 +1,27 @@
+# Pruebas y compilación en cada push y pull request. El flujo e2e no corre aquí: usa Microsoft Edge local.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    env:
+      TEST_DATABASE_URL: postgresql://pm:pm@localhost:5433/postgres
+      APP_TIMEZONE: America/Lima
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      # El mismo PostgreSQL que en local (docker-compose.yml, con max_connections=300).
+      - run: |
+          docker compose up -d db
+          until docker compose exec -T db pg_isready -U pm; do sleep 2; done
+      - run: npm ci
+      - run: npm test
+      - run: npm run build

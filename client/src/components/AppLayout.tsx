@@ -17,7 +17,7 @@ import {
   UsersRound,
   Users2,
 } from "lucide-react";
-import { useState, type ComponentType } from "react";
+import { lazy, Suspense, useState, type ComponentType } from "react";
 import { Link, NavLink, Outlet, useMatch, useNavigate } from "react-router-dom";
 import { api } from "../api/client";
 import type { Project, Task } from "../api/types";
@@ -25,8 +25,8 @@ import { useAuth } from "../auth/AuthProvider";
 import { projectColor } from "../lib/display";
 import { useIsMobile } from "../lib/useIsMobile";
 import { NotificationBell } from "./NotificationBell";
-import { ProjectForm } from "./project/ProjectForm";
-import { Avatar, Button } from "./ui";
+const ProjectForm = lazy(() => import("./project/ProjectForm").then((m) => ({ default: m.ProjectForm })));
+import { Avatar, Button, Skeleton } from "./ui";
 
 type Destination = {
   to: string;
@@ -476,20 +476,24 @@ export function AppLayout() {
         <main
           className={`min-w-0 flex-1 p-4 md:p-8 ${isMobile ? "pb-24" : ""}`}
         >
-          <Outlet />
+          <Suspense fallback={<Skeleton className="h-64" />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
       {isMobile && <MobileNav links={links} openTasks={openTasks} />}
       {creating && (
-        <ProjectForm
-          onClose={() => setCreating(false)}
-          onSaved={(project) => {
-            setCreating(false);
-            void queryClient.invalidateQueries({ queryKey: ["projects"] });
-            void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
-            navigate(`/proyectos/${project.id}/resumen`);
-          }}
-        />
+        <Suspense fallback={null}>
+          <ProjectForm
+            onClose={() => setCreating(false)}
+            onSaved={(project) => {
+              setCreating(false);
+              void queryClient.invalidateQueries({ queryKey: ["projects"] });
+              void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+              navigate(`/proyectos/${project.id}/resumen`);
+            }}
+          />
+        </Suspense>
       )}
     </div>
   );

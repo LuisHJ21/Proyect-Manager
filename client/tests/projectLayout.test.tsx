@@ -148,7 +148,7 @@ describe('lista de proyectos', () => {
     renderApp('/proyectos');
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Nuevo proyecto' }));
-    await user.type(screen.getByLabelText('Nombre'), 'Portal');
+    await user.type(await screen.findByLabelText('Nombre'), 'Portal');
     await user.type(screen.getByLabelText('Presupuesto planificado'), '1.234,50');
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
     await waitFor(() => {
@@ -162,7 +162,7 @@ describe('lista de proyectos', () => {
     renderApp('/proyectos');
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Nuevo proyecto' }));
-    await user.type(screen.getByLabelText('Nombre'), 'Portal');
+    await user.type(await screen.findByLabelText('Nombre'), 'Portal');
     await setRichText('Descripción', '<p>Hola</p>');
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
     await waitFor(() => {
@@ -176,7 +176,7 @@ describe('lista de proyectos', () => {
     renderApp('/proyectos');
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Nuevo proyecto' }));
-    await user.type(screen.getByLabelText('Nombre'), 'Portal');
+    await user.type(await screen.findByLabelText('Nombre'), 'Portal');
     await user.type(screen.getByLabelText('Reserva de contingencia'), '50');
     await user.type(screen.getByLabelText('Reserva de gestión'), '20');
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
@@ -190,7 +190,7 @@ describe('lista de proyectos', () => {
     renderApp('/proyectos');
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Nuevo proyecto' }));
-    await user.type(screen.getByLabelText('Nombre'), 'Portal');
+    await user.type(await screen.findByLabelText('Nombre'), 'Portal');
     await user.type(screen.getByLabelText('Presupuesto planificado'), 'mil');
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByText(/Monto inválido/)).toBeInTheDocument();

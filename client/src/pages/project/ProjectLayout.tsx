@@ -1,7 +1,7 @@
 import { CLOSED_PROJECT_STATUS, LABELS, localToday, type Section } from '@pm/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link, Navigate, Outlet, useLocation, useOutletContext, useParams } from 'react-router-dom';
 import { api, ApiError, errorMessage, isBlockingError } from '../../api/client';
 import type { Indicators, Member, Project } from '../../api/types';
@@ -14,8 +14,8 @@ import { ErrorState, Loading } from '../../components/ErrorState';
 import { membersKey } from '../../components/project/MembersPanel';
 import { PROJECT_GROUPS, ProjectNav } from '../../components/project/ProjectNav';
 import { useIsMobile } from '../../lib/useIsMobile';
-import { TaskForm } from '../../components/tasks/TaskForm';
-import { AvatarStack, Badge, Button } from '../../components/ui';
+const TaskForm = lazy(() => import('../../components/tasks/TaskForm').then((m) => ({ default: m.TaskForm })));
+import { AvatarStack, Badge, Button, Skeleton } from '../../components/ui';
 import { shortDate } from '../../lib/display';
 
 /** `readOnly`: el proyecto está cerrado o cancelado y no admite cambios (salvo lecciones aprendidas). */
@@ -115,12 +115,14 @@ export function ProjectLayout() {
           </div>
         )}
         {isMobile && <ProjectNav canRead={canRead} overdueTasks={indicators.data?.overdueTasks ?? 0} compact />}
-        <Outlet context={{ project: current, isPm, readOnly } satisfies ProjectContext} />
+        <Suspense fallback={<Skeleton className="h-64" />}>
+          <Outlet context={{ project: current, isPm, readOnly } satisfies ProjectContext} />
+        </Suspense>
       </div>
       {reopening && <ReopenDialog projectId={current.id} onClose={() => setReopening(false)} />}
       {pausing && <PauseDialog project={current} onClose={() => setPausing(false)} />}
       {resuming && <ResumeDialog project={current} onClose={() => setResuming(false)} />}
-      {creatingTask && <TaskForm projectId={current.id} onClose={() => setCreatingTask(false)} />}
+      {creatingTask && <Suspense fallback={null}><TaskForm projectId={current.id} onClose={() => setCreatingTask(false)} /></Suspense>}
     </div>
   );
 }

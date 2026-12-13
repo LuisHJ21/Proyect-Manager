@@ -65,7 +65,7 @@ describe('calendario', () => {
   it('destaca hoy según la fecha local', async () => {
     expect(localToday(NOW)).toBe('2026-11-07');
     const { main } = await open();
-    expect(main.getByTestId('day-2026-11-07').querySelector('[aria-current="date"]')).not.toBeNull();
+    expect((await main.findByTestId('day-2026-11-07')).querySelector('[aria-current="date"]')).not.toBeNull();
   });
 
   it('coloca tareas e hitos en su día, con enlaces', async () => {

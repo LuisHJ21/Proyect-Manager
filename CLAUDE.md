@@ -4,13 +4,9 @@ Aplicación web para que un Project Manager gestione sus proyectos según PMBOK 
 
 ## Estado actual del trabajo
 
-Hay una migración en curso. Antes de tocar código, lee en este orden:
+La migración a Netlify y Supabase está terminada y fusionada en `main`. La aplicación corre en Netlify (interfaz estática y una Netlify Function), con API en Hono, PostgreSQL y Storage de Supabase, e inicio de sesión propio.
 
-1. `docs/superpowers/specs/2026-11-12-migracion-netlify-supabase-design.md` (qué se decide y por qué).
-2. `docs/superpowers/plans/2026-11-12-migracion-netlify-supabase.md` (14 tareas; marca cada casilla al terminarla).
-3. `docs/guia-implementacion-pmbok.md` (hoja de ruta completa: correcciones C1…C13 y funciones F1…F18 que vienen después).
-
-Destino de la migración: Netlify (interfaz estática y Netlify Functions), API con Hono (sustituye a Fastify), PostgreSQL y Storage de Supabase, inicio de sesión propio.
+La hoja de ruta es `docs/guia-implementacion-pmbok.md` (correcciones C1…C13 y funciones F1…F18). Siguen pendientes F14 (adquisiciones), F17 (plantillas, fases y enfoque ágil) y el script de respaldo propio (`pg_dump` más copia del bucket). Cada bloque tiene su especificación en `docs/superpowers/specs/` y su plan en `docs/superpowers/plans/`.
 
 ## Estructura
 
@@ -32,7 +28,7 @@ npm run build          # compila cliente y servidor
 npm run test:e2e       # requiere npm run build antes
 ```
 
-Desde la Task 5 del plan las pruebas del servidor necesitan PostgreSQL: `docker compose up -d` y la variable `TEST_DATABASE_URL` (ver `.env.example`).
+Las pruebas del servidor necesitan PostgreSQL: `docker compose up -d` y la variable `TEST_DATABASE_URL` (ver `.env.example`). La integración continua (`.github/workflows/ci.yml`) corre `npm test` y `npm run build` en cada pull request y en cada push a `main`.
 
 ## Reglas del proyecto
 
@@ -47,8 +43,9 @@ Desde la Task 5 del plan las pruebas del servidor necesitan PostgreSQL: `docker 
 - No guardes estado en memoria entre peticiones: la API corre en funciones sin servidor.
 - Secretos solo en `.env` (ignorado por git) y en las variables de Netlify. La clave de servicio de Supabase no debe aparecer en `client/`.
 - Commits pequeños, uno por tarea, con prefijos `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:` y mensaje en español.
-- Trabaja en una rama por bloque (la migración usa `migracion-netlify-supabase`), no en `main`.
+- Trabaja en una rama por bloque, no en `main`. Un push a `main` puede desplegar en producción y aplicar migraciones en Supabase: súbelo solo cuando el responsable lo pida.
+- Toda tabla nueva necesita RLS activado en su migración (lo comprueba `server/tests/rls.test.ts`). Toda ruta nueva debe quedar clasificada en `server/tests/accessMatrix.test.ts` y en la bitácora (`server/src/activity/table.ts` o `NOT_LOGGED`).
 
 ## Cómo continuar
 
-Abre el plan, busca la primera tarea con casillas sin marcar y ejecútala completa. Si una decisión no está en la especificación ni en el plan, pregunta antes de inventarla. La Task 14 (crear cuentas, variables y desplegar) la hace el responsable; guíalo paso a paso.
+Para un bloque nuevo de la hoja de ruta: escribe la especificación, luego el plan, y ejecútalo tarea por tarea marcando cada casilla. Si una decisión no está en la especificación ni en el plan, pregunta antes de inventarla. Crear cuentas, cargar variables y desplegar lo hace el responsable; guíalo paso a paso.

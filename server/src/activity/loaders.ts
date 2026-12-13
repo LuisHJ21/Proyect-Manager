@@ -228,3 +228,8 @@ export async function loadAttachment(prisma: PrismaClient, id: string): Promise<
   const item = await prisma.attachment.findUnique({ where: { id } });
   return item ? { label: item.originalName, values: { uploadedAt: toActivityValue(item.uploadedAt) } } : null;
 }
+
+export async function loadExternalPerson(prisma: PrismaClient, id: string): Promise<Snapshot | null> {
+  const person = await prisma.externalPerson.findUnique({ where: { id } });
+  return person ? { label: [person.name, 'externo', person.area].filter(Boolean).join(' · '), values: scalars(person) } : null;
+}

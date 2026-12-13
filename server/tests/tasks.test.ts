@@ -37,7 +37,8 @@ describe('tareas', () => {
     const personResponse = await ctx.as(pm).post(peopleUrl, { name: 'María', area: 'Compras' });
     expect(personResponse.statusCode).toBe(201);
     const person = personResponse.json();
-    const created = await ctx.as(pm).post(`/api/projects/${project.id}/tasks`, { title: 'Adquirir licencias', dueDate: '2026-12-15', externalAssigneeIds: [person.id] });
+    expect(await ctx.prisma.activityLog.findFirst({ where: { projectId: project.id, entityId: person.id } })).toMatchObject({ action: 'created', entity: 'member', entityLabel: 'María · externo · Compras' });
+    const created =await ctx.as(pm).post(`/api/projects/${project.id}/tasks`, { title: 'Adquirir licencias', dueDate: '2026-12-15', externalAssigneeIds: [person.id] });
     expect(created.statusCode).toBe(201);
     expect(created.json().externalAssignees).toEqual([{ id: person.id, name: 'María', area: 'Compras' }]);
     expect((await ctx.as(ana).get(`/api/tasks/${created.json().id}`)).statusCode).toBe(404);
@@ -175,7 +176,7 @@ describe('tareas', () => {
   it('el detalle incluye comentarios con su autor; no existen PATCH ni DELETE de comentarios', async () => {
     const task = await ctx.makeTask(project.id, { assignees: [ana] });
     const created = await ctx.as(ana).post(`/api/tasks/${task.id}/comments`, { body: 'Hola' });
-    const detail = (await ctx.as(beto).get(`/api/tasks/${task.id}`)).json();
+    const detail = (await ctx.as(pm).get(`/api/tasks/${task.id}`)).json();
     expect(detail.comments[0].body).toBe('Hola');
     expect(detail.comments[0].author.name).toBe('Ana');
     const url = `/api/tasks/${task.id}/comments/${created.json().id}`;

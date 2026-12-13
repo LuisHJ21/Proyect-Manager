@@ -14,9 +14,8 @@ async function createUser(pm: Page, name: string, email: string, role?: string) 
   await expect(pm.getByText(email)).toBeVisible();
 }
 
-async function addMember(pm: Page, name: string, role: string) {
+async function addMember(pm: Page, name: string) {
   await pm.getByLabel('Añadir persona').selectOption({ label: name });
-  await pm.getByLabel('Rol en el proyecto').fill(role);
   await pm.getByRole('button', { name: 'Añadir al equipo' }).click();
   await expect(pm.getByRole('button', { name: `Quitar a ${name}` })).toBeVisible();
 }
@@ -36,7 +35,7 @@ async function signInFirstTime(browser: Browser, email: string, heading = 'Mis t
   const page = await context.newPage();
   await page.goto('/');
   await page.getByLabel('Correo').fill(email);
-  await page.getByLabel('Contraseña').fill(TEMP_PASSWORD);
+  await page.getByLabel('Contraseña', { exact: true }).fill(TEMP_PASSWORD);
   await page.getByRole('button', { name: 'Iniciar sesión' }).click();
   await page.getByLabel('Contraseña actual').fill(TEMP_PASSWORD);
   await page.getByLabel('Contraseña nueva').fill(NEW_PASSWORD);
@@ -67,8 +66,8 @@ test('flujo principal', async ({ browser }) => {
   await pm.getByLabel('Presupuesto planificado').fill('10.000,50');
   await pm.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(pm.getByRole('heading', { level: 1, name: 'Portal' })).toBeVisible();
-  await addMember(pm, 'Beatriz', 'Diseño');
-  await addMember(pm, 'Carlos', 'Desarrollo');
+  await addMember(pm, 'Beatriz');
+  await addMember(pm, 'Carlos');
   const projectUrl = pm.url().replace(/\/resumen$/, '');
 
   await pm.getByRole('link', { name: 'Acta' }).click();
@@ -137,20 +136,23 @@ test('flujo principal', async ({ browser }) => {
 
   // Línea base y valor ganado: costos planeados, línea base, un gasto ligado y un cambio aprobado.
   const later = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 10);
-  const laterText = `${later.getFullYear()}-${String(later.getMonth() + 1).padStart(2, '0')}-${String(later.getDate()).padStart(2, '0')}`;
-  const planTask = async (title: string, cost: string, due: string) => {
+  const dayText = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const laterText = dayText(later);
+  // Construcción depende de Diseño (fin a inicio): empieza al día siguiente de que Diseño termine.
+  const tomorrowText = dayText(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1));
+  const planTask = async (title: string, cost: string, start: string, due: string) => {
     await pm.goto(`${projectUrl}/tareas`);
     await pm.getByRole('main').getByRole('link', { name: title, exact: true }).click();
     await pm.getByRole('button', { name: 'Editar tarea' }).click();
     const dialog = pm.getByRole('dialog');
-    await dialog.getByLabel('Fecha de inicio').fill(todayText);
+    await dialog.getByLabel('Fecha de inicio').fill(start);
     await dialog.getByLabel('Fecha límite').fill(due);
     await dialog.getByLabel('Costo planeado').fill(cost);
     await dialog.getByRole('button', { name: 'Guardar tarea' }).click();
     await expect(pm.getByRole('dialog')).toHaveCount(0);
   };
-  await planTask('Diseño', '1.000', todayText);
-  await planTask('Construcción', '3.000', laterText);
+  await planTask('Diseño', '1.000', todayText, todayText);
+  await planTask('Construcción', '3.000', tomorrowText, laterText);
   await pm.goto(`${projectUrl}/desempeno`);
   await expect(pm.getByText('2 tareas con costo planeado.')).toBeVisible();
   await pm.getByRole('button', { name: 'Fijar línea base' }).click();
@@ -259,7 +261,7 @@ test('flujo principal', async ({ browser }) => {
   });
   await expect(beatriz.getByRole('link', { name: 'diseño final.pdf' })).toBeVisible();
 
-  // 6. Carlos ya puede iniciar su tarea y descarga el anexo de Diseño.
+  // 6. Carlos ya puede iniciar su tarea.
   await carlos.goto(`${projectUrl}/tareas`);
   await carlos.getByRole('link', { name: 'Construcción' }).click();
   await carlos.getByLabel('Estado').selectOption({ label: 'En curso' });
@@ -282,10 +284,12 @@ test('flujo principal', async ({ browser }) => {
   await expect(hours.getByText('2 h registradas')).toBeVisible();
   await carlos.getByLabel('Estado').selectOption({ label: 'En curso' });
 
+  // El colaborador solo ve sus tareas: Diseño es de Beatriz, que descarga su anexo.
   await carlos.getByRole('link', { name: 'Tareas del proyecto' }).click();
-  await carlos.getByRole('link', { name: 'Diseño' }).click();
-  const downloadPromise = carlos.waitForEvent('download');
-  await carlos.getByRole('link', { name: 'diseño final.pdf' }).click();
+  await expect(carlos.getByRole('main').getByRole('link', { name: 'Construcción' })).toBeVisible();
+  await expect(carlos.getByRole('main').getByRole('link', { name: 'Diseño', exact: true })).toHaveCount(0);
+  const downloadPromise = beatriz.waitForEvent('download');
+  await beatriz.getByRole('link', { name: 'diseño final.pdf' }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('diseño final.pdf');
 

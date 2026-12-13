@@ -3,10 +3,18 @@ import { expect, test } from '@playwright/test';
 test('las páginas principales no desbordan el ancho de la pantalla', async ({ page }) => {
   test.setTimeout(300_000);
   await page.goto('/');
-  await page.getByLabel('Nombre').fill('Paula');
-  await page.getByLabel('Correo').fill('paula-responsive@x.com');
-  await page.getByLabel('Contraseña').fill('contraseña-del-pm-1');
-  await page.getByRole('button', { name: 'Crear cuenta' }).click();
+  // El servidor e2e es uno solo: si el flujo principal ya hizo la configuración inicial, se entra con su PM.
+  const { needsSetup } = await (await page.request.get('/api/setup/status')).json();
+  if (needsSetup) {
+    await page.getByLabel('Nombre').fill('Paula');
+    await page.getByLabel('Correo').fill('paula@x.com');
+    await page.getByLabel('Contraseña', { exact: true }).fill('contraseña-del-pm-1');
+    await page.getByRole('button', { name: 'Crear cuenta' }).click();
+  } else {
+    await page.getByLabel('Correo').fill('paula@x.com');
+    await page.getByLabel('Contraseña', { exact: true }).fill('contraseña-del-pm-1');
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+  }
   await page.getByRole('button', { name: 'Nuevo proyecto' }).click();
   await page.getByLabel('Nombre').fill('Portal');
   await page.getByRole('button', { name: 'Guardar', exact: true }).click();

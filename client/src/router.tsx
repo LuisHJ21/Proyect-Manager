@@ -1,32 +1,42 @@
+import { lazy, type ComponentType } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { HomeRedirect, RequireAuth, RequirePm, RequireTaskRunner } from './auth/RequireAuth';
 import { AppLayout } from './components/AppLayout';
 import { ChangePasswordPage, LoginPage, SetupPage } from './pages/AuthPages';
-import { CalendarPage } from './pages/Calendar';
-import { DashboardPage } from './pages/Dashboard';
-import { MyTasksPage } from './pages/MyTasks';
-import { UsersPage } from './pages/Users';
-import { TeamWorkloadPage } from './pages/TeamWorkload';
-import { MeetingsHubPage } from './pages/MeetingsHub';
-import { CharterPage } from './pages/project/Charter';
 import { ProjectLayout, ProjectSection } from './pages/project/ProjectLayout';
-import { ProjectListPage } from './pages/project/ProjectList';
-import { ChangeRequestsPage } from './pages/project/ChangeRequests';
-import { DeliverablesPage } from './pages/project/Deliverables';
-import { ClosurePage } from './pages/project/Closure';
-import { StatusReportPage, StatusReportsPage } from './pages/project/StatusReports';
-import { MeetingPage, MeetingsPage } from './pages/project/Meetings';
-import { RequirementsPage } from './pages/project/Requirements';
-import { LessonsPage } from './pages/project/Lessons';
-import { ActivityPage } from './pages/project/Activity';
-import { LessonsLibraryPage } from './pages/Lessons';
-import { IncidentsPage } from './pages/project/Incidents';
-import { PerformancePage } from './pages/project/Performance';
-import { AttachmentsPage, BudgetPage, RisksPage, StakeholdersPage } from './pages/project/Registers';
-import { SummaryPage } from './pages/project/Summary';
-import { TaskDetailPage } from './pages/project/TaskDetail';
-import { MilestonesPage } from './components/project/PlanningPanels';
-import { TasksPage } from './pages/project/Tasks';
+
+/** Cada página se descarga al visitarla; los layouts muestran un esqueleto mientras tanto. */
+const page = <M, K extends keyof M>(load: () => Promise<M>, name: K) => lazy(() => load().then((m) => ({ default: m[name] as ComponentType<any> })));
+
+const CalendarPage = page(() => import('./pages/Calendar'), 'CalendarPage');
+const DashboardPage = page(() => import('./pages/Dashboard'), 'DashboardPage');
+const MyTasksPage = page(() => import('./pages/MyTasks'), 'MyTasksPage');
+const UsersPage = page(() => import('./pages/Users'), 'UsersPage');
+const TeamWorkloadPage = page(() => import('./pages/TeamWorkload'), 'TeamWorkloadPage');
+const MeetingsHubPage = page(() => import('./pages/MeetingsHub'), 'MeetingsHubPage');
+const LessonsLibraryPage = page(() => import('./pages/Lessons'), 'LessonsLibraryPage');
+const ProjectListPage = page(() => import('./pages/project/ProjectList'), 'ProjectListPage');
+const CharterPage = page(() => import('./pages/project/Charter'), 'CharterPage');
+const ChangeRequestsPage = page(() => import('./pages/project/ChangeRequests'), 'ChangeRequestsPage');
+const DeliverablesPage = page(() => import('./pages/project/Deliverables'), 'DeliverablesPage');
+const ClosurePage = page(() => import('./pages/project/Closure'), 'ClosurePage');
+const StatusReportsPage = page(() => import('./pages/project/StatusReports'), 'StatusReportsPage');
+const StatusReportPage = page(() => import('./pages/project/StatusReports'), 'StatusReportPage');
+const MeetingsPage = page(() => import('./pages/project/Meetings'), 'MeetingsPage');
+const MeetingPage = page(() => import('./pages/project/Meetings'), 'MeetingPage');
+const RequirementsPage = page(() => import('./pages/project/Requirements'), 'RequirementsPage');
+const LessonsPage = page(() => import('./pages/project/Lessons'), 'LessonsPage');
+const ActivityPage = page(() => import('./pages/project/Activity'), 'ActivityPage');
+const IncidentsPage = page(() => import('./pages/project/Incidents'), 'IncidentsPage');
+const PerformancePage = page(() => import('./pages/project/Performance'), 'PerformancePage');
+const AttachmentsPage = page(() => import('./pages/project/Registers'), 'AttachmentsPage');
+const BudgetPage = page(() => import('./pages/project/Registers'), 'BudgetPage');
+const RisksPage = page(() => import('./pages/project/Registers'), 'RisksPage');
+const StakeholdersPage = page(() => import('./pages/project/Registers'), 'StakeholdersPage');
+const SummaryPage = page(() => import('./pages/project/Summary'), 'SummaryPage');
+const TaskDetailPage = page(() => import('./pages/project/TaskDetail'), 'TaskDetailPage');
+const MilestonesPage = page(() => import('./components/project/PlanningPanels'), 'MilestonesPage');
+const TasksPage = page(() => import('./pages/project/Tasks'), 'TasksPage');
 
 export function AppRoutes() {
   return (

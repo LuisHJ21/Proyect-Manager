@@ -60,7 +60,7 @@ describe('costo planeado', () => {
     renderApp('/proyectos/p1/tareas');
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Nueva tarea' }));
-    const dialog = within(screen.getByRole('dialog'));
+    const dialog = within(await screen.findByRole('dialog'));
     await user.type(dialog.getByLabelText('Título'), 'Blog');
     await user.type(dialog.getByLabelText('Costo planeado'), '1.234,50');
     await user.click(dialog.getByRole('button', { name: 'Guardar tarea' }));
@@ -110,7 +110,7 @@ describe('gastos por tarea', () => {
     renderApp('/proyectos/p1/presupuesto');
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Añadir gasto' }));
-    const dialog = within(screen.getByRole('dialog'));
+    const dialog = within(await screen.findByRole('dialog'));
     await user.type(dialog.getByLabelText('Descripción'), 'Licencia');
     await user.type(dialog.getByLabelText('Monto'), '10');
     await user.type(dialog.getByLabelText('Fecha'), '2026-11-01');

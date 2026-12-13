@@ -29,10 +29,10 @@ const LessonsPage = page(() => import('./pages/project/Lessons'), 'LessonsPage')
 const ActivityPage = page(() => import('./pages/project/Activity'), 'ActivityPage');
 const IncidentsPage = page(() => import('./pages/project/Incidents'), 'IncidentsPage');
 const PerformancePage = page(() => import('./pages/project/Performance'), 'PerformancePage');
-const AttachmentsPage = page(() => import('./pages/project/Registers'), 'AttachmentsPage');
-const BudgetPage = page(() => import('./pages/project/Registers'), 'BudgetPage');
-const RisksPage = page(() => import('./pages/project/Registers'), 'RisksPage');
-const StakeholdersPage = page(() => import('./pages/project/Registers'), 'StakeholdersPage');
+const AttachmentsPage = page(() => import('./pages/project/AttachmentsPage'), 'AttachmentsPage');
+const BudgetPage = page(() => import('./pages/project/BudgetPage'), 'BudgetPage');
+const RisksPage = page(() => import('./pages/project/RisksPage'), 'RisksPage');
+const StakeholdersPage = page(() => import('./pages/project/StakeholdersPage'), 'StakeholdersPage');
 const SummaryPage = page(() => import('./pages/project/Summary'), 'SummaryPage');
 const TaskDetailPage = page(() => import('./pages/project/TaskDetail'), 'TaskDetailPage');
 const MilestonesPage = page(() => import('./components/project/PlanningPanels'), 'MilestonesPage');

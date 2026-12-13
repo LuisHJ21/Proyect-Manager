@@ -1,32 +1,34 @@
 # Guía de implementación: correcciones y funciones faltantes
 
-**Fecha:** 2026-11-11 (actualizada el 2026-11-12 con las decisiones de la sección 3)
-**Base analizada:** commit `50f2ad3` (cierre y lecciones aprendidas)
+**Fecha:** 2026-11-11 (decisiones del 2026-11-12; estado actualizado el 2026-12-13)
+**Base analizada originalmente:** commit `50f2ad3` (cierre y lecciones aprendidas)
 **Contexto de uso:** aplicación en la nube (Netlify con Supabase) con tres perfiles: PM, Colaborador y Observador. Hoy hay un solo PM, que también ejecuta tareas.
 
 ## 1. Cómo usar esta guía
 
 Es una hoja de ruta, no un plan de tareas. Cada bloque (C1…, F1…) es independiente y debe pasar por el mismo ciclo que ya usa el repositorio: especificación en `docs/superpowers/specs/`, plan en `docs/superpowers/plans/`, implementación con pruebas primero. El orden recomendado está en la sección 7.
 
-**Límite del análisis:** se revisó el código, el esquema, las especificaciones y el README. Las pruebas (unas 700) no se pudieron ejecutar en este análisis porque `node_modules` está instalado para Windows; antes de empezar, ejecuta `npm test` y `npm run test:e2e` para confirmar que la base está en verde.
+Las secciones 3 a 7 conservan el análisis original con la marca «Hecho», «Descartada» o «Sustituida» en cada bloque. La sección 2 describe el estado actual.
 
 ## 2. Estado actual
 
-Pila: React 19 + Tailwind + TanStack Query (`client/`), Fastify 5 + Prisma + SQLite (`server/`, a sustituir por Hono + PostgreSQL según la sección 4), Zod (`shared/`). Los permisos se validan en el servidor y las reglas de negocio están en funciones puras (`server/src/domain/`) con pruebas.
+Actualizado el 2026-12-13. La hoja de ruta está completa: todas las correcciones (C1…C13) y las funciones F1…F13, F15, F16 y F18 están hechas; F14 se descartó y F17 se sustituyó por la pausa por prioridad (ver cada bloque en la sección 6).
+
+Pila: React 19, Vite, Tailwind 4, React Router 7 y TanStack Query (`client/`, con las páginas cargadas bajo demanda); API con Hono en Netlify Functions, Prisma y PostgreSQL de Supabase (`server/`); anexos en Supabase Storage; esquemas Zod compartidos (`shared/`). Los permisos se validan en el servidor con una matriz perfil × sección, todas las tablas tienen RLS y las reglas de negocio están en funciones puras (`server/src/domain/`) con pruebas. Hay unas 1450 pruebas unitarias, un flujo e2e con Playwright e integración continua en GitHub Actions.
 
 | Dominio de desempeño (PMBOK 7) | Lo que existe | Cobertura |
 |---|---|---|
-| Interesados | Registro con influencia, interés y estrategia; matriz RACI | Media |
-| Equipo | Miembros con rol libre, carga de tareas por persona | Básica |
-| Enfoque y ciclo de vida | Campo predictivo/ágil/híbrido, sin efecto en la aplicación | Mínima |
-| Planificación | Acta, objetivos, hitos, tareas con dependencias fin-inicio, cronograma, presupuesto, línea base | Media |
-| Trabajo del proyecto | Tareas, pasos, Kanban, comentarios, anexos, incidentes, decisiones, control de cambios | Alta |
-| Entrega | Entregables con criterios y aceptación, cierre con informe | Media |
-| Medición | Indicadores, salud, valor ganado (CPI, SPI, EAC, VAC), curva S, panel general | Alta |
-| Incertidumbre | Registro de riesgos con respuesta, paso de riesgo a incidente | Media |
+| Interesados | Registro con influencia, interés, estrategia e involucramiento actual y deseado; cuadrícula poder/interés; matriz RACI; plan de comunicaciones | Alta |
+| Equipo | Perfiles PM, Colaborador y Observador; roles de un catálogo; personas externas; horas, tarifas y carga semanal frente a capacidad | Alta |
+| Enfoque y ciclo de vida | Campo predictivo/ágil/híbrido, pausa por prioridad y reanudación con reprogramación | Media |
+| Planificación | Acta con versiones, objetivos, supuestos, hitos con tendencia, EDT de 4 niveles, dependencias FS/SS/FF/SF con desfase, ruta crítica, presupuesto por categoría, reservas, línea base | Alta |
+| Trabajo del proyecto | Tareas, pasos, Kanban, calendario, comentarios, anexos, incidentes, decisiones, control de cambios con propuestas del equipo, actas de reunión, notificaciones, bitácora de actividad | Alta |
+| Entrega | Entregables con criterios y aceptación, requisitos y trazabilidad, métricas de calidad y no conformidades, cierre con informe | Alta |
+| Medición | Indicadores, salud con umbrales por proyecto, valor ganado con TCPI, curva S, informes de estado periódicos, exportación a CSV | Alta |
+| Incertidumbre | Riesgos con disparador, revisión, residual, historial y matriz 5×5; supuestos que pasan a riesgo o incidente | Alta |
 | Conocimiento | Lecciones aprendidas por proyecto y biblioteca global | Alta |
 
-No existen: EDT, estimación de esfuerzo y registro de horas, ruta crítica, plan de comunicaciones, actas de reunión, informes de estado, requisitos y trazabilidad, calidad, adquisiciones, registro de supuestos, notificaciones, bitácora de actividad, plantillas y perfil de observador.
+Fuera del alcance por decisión del responsable: adquisiciones (F14), plantillas, fases con puerta e iteraciones ágiles (F17). Queda pendiente un script de respaldo propio; mientras tanto, el README explica cómo sacar un volcado con `pg_dump`.
 
 ## 3. Decisiones tomadas (2026-11-12)
 
@@ -235,8 +237,8 @@ Cada función indica el dominio de PMBOK 7 que cubre, el modelo de datos mínimo
 
 | Etapa | Bloques | Motivo |
 |---|---|---|
-| 1 | C12, M0 a M8 (con C4 y C5) | Cambiar de plataforma primero: todo lo demás se construye sobre Postgres y la nube |
-| 2 | C2, C1 + F1 | PM que ejecuta tareas y los tres perfiles de acceso |
+| 1 | C12 ✓, M0 a M8 (con C4 y C5) ✓ | Cambiar de plataforma primero: todo lo demás se construye sobre Postgres y la nube |
+| 2 | C2 ✓, C1 + F1 ✓ | PM que ejecuta tareas y los tres perfiles de acceso |
 | 3 | F3 ✓, F2 ✓, F4 ✓, C11 ✓ | Control y comunicación al abrir más información |
 | 4 | C6 ✓, C7 ✓, C8 ✓, C9 ✓, C10 ✓ | Dejar fiables los números que ya se muestran |
 | 5 | F5 ✓, F6 ✓, F7 ✓, F8 ✓ | Planificación completa; F5 es requisito de F6, F7 y F12 |

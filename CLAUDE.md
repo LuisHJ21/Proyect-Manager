@@ -6,7 +6,7 @@ Aplicación web para que un Project Manager gestione sus proyectos según PMBOK 
 
 La migración a Netlify y Supabase está terminada y fusionada en `main`. La aplicación corre en Netlify (interfaz estática y una Netlify Function), con API en Hono, PostgreSQL y Storage de Supabase, e inicio de sesión propio.
 
-La hoja de ruta es `docs/guia-implementacion-pmbok.md` (correcciones C1…C13 y funciones F1…F18). Siguen pendientes F14 (adquisiciones), F17 (plantillas, fases y enfoque ágil) y el script de respaldo propio (`pg_dump` más copia del bucket). Cada bloque tiene su especificación en `docs/superpowers/specs/` y su plan en `docs/superpowers/plans/`.
+La hoja de ruta es `docs/guia-implementacion-pmbok.md` (correcciones C1…C13 y funciones F1…F18). Está completa: F14 (adquisiciones) se descartó y F17 se sustituyó por la pausa por prioridad. Solo falta un script de respaldo propio (`pg_dump` más copia del bucket); el README explica el volcado manual. Cada bloque tiene su especificación en `docs/superpowers/specs/` y su plan en `docs/superpowers/plans/`.
 
 ## Estructura
 

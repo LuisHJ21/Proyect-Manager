@@ -255,9 +255,10 @@ export function DashboardPage() {
             </div>
             <div className="flex min-w-0 flex-col gap-6">
               <Section title="Salud de los proyectos" action={<Link to="/proyectos" className="font-semibold text-link hover:underline">Ver todos</Link>}>
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[40rem] border-collapse text-left">
-                    <thead>
+                {/* En un contenedor estrecho cada fila pasa a ser una tarjeta de dos columnas: nombre y salud arriba, avance y fin abajo. */}
+                <div className="@container">
+                  <table className="w-full border-collapse text-left">
+                    <thead className="hidden @xl:table-header-group">
                       <tr className="text-xs font-semibold tracking-wide text-ink-soft uppercase">
                         <th className="px-5 py-3 font-semibold">Proyecto</th>
                         <th className="px-3 py-3 font-semibold">Equipo</th>
@@ -268,17 +269,20 @@ export function DashboardPage() {
                     </thead>
                     <tbody>
                       {projects.map((project) => (
-                        <tr key={project.id} className="border-t border-line">
-                          <td className="px-5 py-3">
+                        <tr
+                          key={project.id}
+                          className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-t border-line px-5 py-3 first:border-t-0 @xl:table-row @xl:p-0 @xl:first:border-t"
+                        >
+                          <td className="min-w-0 @xl:px-5 @xl:py-3">
                             <Link to={`/proyectos/${project.id}/resumen`} className="flex items-center gap-2.5 font-semibold text-ink hover:underline">
                               <span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ backgroundColor: projectColor(project.id) }} aria-hidden="true" />
                               {project.name}
                             </Link>
                           </td>
-                          <td className="px-3 py-3">
+                          <td className="hidden @xl:table-cell @xl:px-3 @xl:py-3">
                             <AvatarStack people={project.team} />
                           </td>
-                          <td className="px-3 py-3">
+                          <td className="col-start-1 row-start-2 @xl:px-3 @xl:py-3">
                             <div className="flex items-center gap-2.5">
                               <div className="w-28">
                                 <ProgressBar value={project.progress} label={`Avance de ${project.name}`} color={projectColor(project.id)} />
@@ -286,8 +290,11 @@ export function DashboardPage() {
                               <span className="text-[13px] text-ink-nav">{project.progress} %</span>
                             </div>
                           </td>
-                          <td className="px-3 py-3">{project.health && <HealthBadge health={project.health} />}</td>
-                          <td className="px-5 py-3 whitespace-nowrap text-ink-nav">{shortDate(project.endDate)}</td>
+                          <td className="col-start-2 row-start-1 justify-self-end @xl:px-3 @xl:py-3">{project.health && <HealthBadge health={project.health} />}</td>
+                          <td className="col-start-2 row-start-2 justify-self-end text-[13px] whitespace-nowrap text-ink-nav @xl:px-5 @xl:py-3 @xl:text-base">
+                            {project.endDate && <span className="@xl:hidden">Fin </span>}
+                            {shortDate(project.endDate)}
+                          </td>
                         </tr>
                       ))}
                     </tbody>

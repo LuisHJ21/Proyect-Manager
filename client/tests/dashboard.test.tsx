@@ -160,6 +160,45 @@ describe('cambios por aplicar en el panel', () => {
   });
 });
 
+describe('criterios del panel', () => {
+  it('nombra los proyectos sobre presupuesto', async () => {
+    mockApi(
+      routes({
+        ...dashboard,
+        totals: { ...dashboard.totals, overBudgetProjects: 1 },
+        projects: [...dashboard.projects, { id: 'p2', name: 'Obra norte', progress: 50, endDate: null, health: 'AT_RISK', team: [], overBudget: true }],
+      }),
+    );
+    renderApp('/');
+    const kpi = await screen.findByTestId('kpi-overBudgetProjects');
+    expect(kpi).toHaveTextContent('Proyectos sobre presupuesto');
+    expect(kpi).toHaveTextContent('Obra norte');
+  });
+
+  it('explica las reglas de salud y de sobrecarga', async () => {
+    mockApi(routes(dashboard));
+    renderApp('/');
+    expect(await screen.findByText(/^En riesgo:/)).toBeInTheDocument();
+    expect(screen.getByText(/capacidad que tiene registrada/)).toBeInTheDocument();
+  });
+
+  it('la carga no se dibuja relativa al colaborador más ocupado', async () => {
+    mockApi(routes(dashboard));
+    renderApp('/');
+    await screen.findByText(/4 abiertas/);
+    expect(screen.queryByRole('progressbar', { name: 'Carga de Carlos Vega' })).not.toBeInTheDocument();
+  });
+
+  it('sin capacidad registrada no dice «Sobrecargada»', async () => {
+    const week = { start: '2026-11-16', assignedHours: 16, capacityHours: 0, overloaded: false, byProject: [] };
+    mockApi(routes({ ...dashboard, workload: [{ userId: 'c', name: 'Carlos Vega', openTasks: 2, overdueTasks: 0, weeks: [week] }] }));
+    renderApp('/');
+    const load = await screen.findByRole('list', { name: 'Carga semanal de Carlos Vega' });
+    expect(load).toHaveTextContent('16 h · sin capacidad registrada');
+    expect(load).not.toHaveTextContent('Sobrecargada');
+  });
+});
+
 describe('carga semanal por proyecto', () => {
   it('cada semana muestra las horas de cada proyecto', async () => {
     const week = (start: string, byProject: object[]) => ({ start, assignedHours: 16, capacityHours: 40, overloaded: false, byProject });

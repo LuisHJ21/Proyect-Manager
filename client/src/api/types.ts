@@ -98,7 +98,7 @@ export type TeamWorkload = {
 
 export type Dashboard = {
   totals: { activeProjects: number; atRiskProjects: number; attentionProjects?: number; overdueTasks: number; overdueProjects: number; highRisks: number; overBudgetProjects: number };
-  projects: { id: string; name: string; progress: number; endDate: string | null; health: Health | null; team: PersonRef[] }[];
+  projects: { id: string; name: string; progress: number; endDate: string | null; health: Health | null; team: PersonRef[]; overBudget?: boolean }[];
   attention: (
     | { kind: 'task'; id: string; title: string; projectId: string; projectName: string; dueDate: string; unassigned?: boolean; score?: undefined }
     | { kind: 'risk'; id: string; title: string; projectId: string; projectName: string; score: number; dueDate?: undefined }

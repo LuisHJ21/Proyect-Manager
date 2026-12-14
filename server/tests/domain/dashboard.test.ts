@@ -134,6 +134,7 @@ describe('buildDashboard', () => {
       TODAY,
     );
     expect(result.totals).toEqual({ activeProjects: 3, atRiskProjects: 1, attentionProjects: 2, overdueTasks: 3, overdueProjects: 2, highRisks: 0, overBudgetProjects: 1 });
+    expect(result.projects.filter((p) => p.overBudget).map((p) => p.id)).toEqual(['c']);
   });
 
   it('attention: con muchas tareas vencidas, cada tipo conserva su lugar y se informa lo que no cabe', () => {
@@ -299,5 +300,10 @@ describe('carga semanal por proyecto (etapa 8)', () => {
     const [entry] = buildDashboard(input('PAUSED'), today).workload;
     expect(entry!.weeks![0]).toEqual({ start: '2026-11-16', assignedHours: 10, capacityHours: 20, overloaded: false, byProject: [{ projectId: 'A', name: 'Portal', hours: 10 }] });
     expect(entry!.openTasks).toBe(1);
+  });
+
+  it('sin capacidad registrada la semana no se marca como sobrecargada', () => {
+    const [entry] = buildDashboard({ ...input('EXECUTING'), capacities: [] }, today).workload;
+    expect(entry!.weeks![0]).toMatchObject({ assignedHours: 16, capacityHours: 0, overloaded: false });
   });
 });

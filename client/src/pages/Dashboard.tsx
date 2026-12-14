@@ -194,8 +194,6 @@ export function DashboardPage() {
     );
   }
 
-  const maxLoad = Math.max(...workload.map((w) => w.openTasks), 1);
-
   return (
     <>
       {header}
@@ -218,9 +216,13 @@ export function DashboardPage() {
           <Kpi id="highRisks" label="Riesgos altos" value={totals.highRisks} note={totals.highRisks > 0 ? 'sin cerrar' : 'ninguno abierto'} tone={totals.highRisks > 0 ? 'risk' : 'ok'} />
           <Kpi
             id="overBudgetProjects"
-            label="Sobre presupuesto"
+            label="Proyectos sobre presupuesto"
             value={totals.overBudgetProjects}
-            note={totals.overBudgetProjects > 0 ? plural(totals.overBudgetProjects, 'proyecto', 'proyectos') : 'todos dentro del plan'}
+            note={
+              totals.overBudgetProjects > 0
+                ? projects.filter((p) => p.overBudget).map((p) => p.name).join(', ') || plural(totals.overBudgetProjects, 'proyecto', 'proyectos')
+                : 'todos dentro del plan'
+            }
             tone={totals.overBudgetProjects > 0 ? 'risk' : 'ok'}
           />
         </div>
@@ -291,6 +293,10 @@ export function DashboardPage() {
                     </tbody>
                   </table>
                 </div>
+                <p className="border-t border-line px-5 py-3 text-xs text-ink-soft">
+                  En riesgo: fecha de fin vencida, gasto sobre el presupuesto o varias tareas vencidas. Atención: alguna tarea vencida, un riesgo alto, gasto
+                  cerca del presupuesto o CPI/SPI bajos. Cada proyecto fija sus umbrales.
+                </p>
               </Section>
 
               <Section title="Carga del equipo" action={<Link to="/carga-equipo" className="text-sm font-semibold text-link hover:underline">Ver tareas y filtros</Link>}>
@@ -299,22 +305,25 @@ export function DashboardPage() {
                 ) : (
                   <ul className="divide-y divide-line">
                     {workload.map((person) => (
-                      <li key={person.userId} className="grid items-center gap-x-4 gap-y-2 px-5 py-3 text-[13px] sm:grid-cols-[11rem_1fr_11rem]">
+                      <li key={person.userId} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-3 text-[13px]">
                         <span className="flex min-w-0 items-center gap-2 text-ink">
                           <Avatar name={person.name} />
                           <span className="truncate">{person.name}</span>
                         </span>
-                        <ProgressBar value={Math.round((person.openTasks / maxLoad) * 100)} label={`Carga de ${person.name}`} />
                         <span className="text-ink-nav">
                           {plural(person.openTasks, 'abierta', 'abiertas')}
                           {person.overdueTasks > 0 && <span className="font-semibold text-risk-fg"> · {plural(person.overdueTasks, 'vencida', 'vencidas')}</span>}
                         </span>
                         {person.weeks && person.weeks.length > 0 && (
-                          <ul aria-label={`Carga semanal de ${person.name}`} className="grid grid-cols-2 gap-2 sm:col-span-3 sm:grid-cols-4">
+                          <ul aria-label={`Carga semanal de ${person.name}`} className="col-span-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                             {person.weeks.map((week) => (
                               <li key={week.start} className={`rounded-md px-2 py-1 text-xs ${week.overloaded ? 'bg-risk-bg text-risk-fg' : 'bg-raised text-ink-nav'}`}>
                                 <span className="block text-ink-soft">Semana del {shortDate(week.start)}</span>
-                                <span className="font-medium">{`${formatHours(week.assignedHours)} / ${formatHours(week.capacityHours)}`}</span>
+                                <span className="font-medium">
+                                  {week.capacityHours > 0
+                                    ? `${formatHours(week.assignedHours)} / ${formatHours(week.capacityHours)}`
+                                    : `${formatHours(week.assignedHours)} · sin capacidad registrada`}
+                                </span>
                                 {week.overloaded && <span className="block font-semibold">Sobrecargada</span>}
                                 {week.byProject?.map((p) => (
                                   <span key={p.projectId} className="block truncate text-ink-soft">{`${p.name} ${formatHours(p.hours)}`}</span>
@@ -336,6 +345,9 @@ export function DashboardPage() {
                     )}
                   </ul>
                 )}
+                <p className="border-t border-line px-5 py-3 text-xs text-ink-soft">
+                  Cada semana compara las horas asignadas con la capacidad que tiene registrada en sus proyectos; en rojo, las que la superan.
+                </p>
               </Section>
             </div>
 

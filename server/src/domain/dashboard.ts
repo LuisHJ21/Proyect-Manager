@@ -154,7 +154,8 @@ export function buildDashboard(input: DashboardInput, today: string) {
         .map(({ projectId, name, raw }) => ({ projectId, name, hours: round(raw) }));
       const assignedHours = round([...hoursByProject.values()].reduce((sum, load) => sum + (load.get(userId)?.[i] ?? 0), 0));
       const capacityHours = capacity.get(userId) ?? 0;
-      return { start, assignedHours, capacityHours, overloaded: assignedHours > capacityHours, byProject };
+      // Sin capacidad registrada no hay con qué comparar: no se marca sobrecarga.
+      return { start, assignedHours, capacityHours, overloaded: capacityHours > 0 && assignedHours > capacityHours, byProject };
     });
 
   const load = new Map<string, { userId: string; name: string; openTasks: number; overdueTasks: number }>();
@@ -169,6 +170,7 @@ export function buildDashboard(input: DashboardInput, today: string) {
     }
   }
 
+  const overBudget = (s: (typeof summaries)[number]) => s.project.plannedBudgetCents > 0 && s.summary.spentCents > s.project.plannedBudgetCents;
   const unassignedOpen = workTasks.filter((t) => t.status !== 'DONE' && unassignedTask(t));
   const horizon = addDays(today, UPCOMING_MILESTONE_DAYS);
 
@@ -180,7 +182,7 @@ export function buildDashboard(input: DashboardInput, today: string) {
       overdueTasks: overdue.length,
       overdueProjects: new Set(overdue.map((t) => t.projectId)).size,
       highRisks: highRisks.length,
-      overBudgetProjects: summaries.filter((s) => s.project.plannedBudgetCents > 0 && s.summary.spentCents > s.project.plannedBudgetCents).length,
+      overBudgetProjects: summaries.filter(overBudget).length,
     },
     projects: summaries
       .sort(
@@ -193,6 +195,7 @@ export function buildDashboard(input: DashboardInput, today: string) {
         progress: summary.progress,
         endDate: project.endDate,
         health: summary.health,
+        overBudget: overBudget({ project, summary }),
         team: project.team,
       })),
     attention,

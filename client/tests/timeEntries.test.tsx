@@ -145,7 +145,7 @@ describe('carga semanal en el panel', () => {
       'GET /api/projects': [],
       'GET /api/dashboard': {
         totals: { activeProjects: 1, atRiskProjects: 0, overdueTasks: 0, overdueProjects: 0, highRisks: 0, overBudgetProjects: 0 },
-        projects: [],
+        projects: [{ id: 'p1', name: 'Obra', progress: 0, endDate: null, health: 'ON_TRACK', team: [] }],
         attention: [],
         workload: [{ userId: 'c1', name: 'Carlos', openTasks: 2, overdueTasks: 0, weeks }],
         upcomingMilestones: [],

@@ -35,9 +35,9 @@ function moreText(more: NonNullable<Dashboard['attentionMore']>): string {
 
 function Kpi({ id, label, value, note, tone }: { id: string; label: string; value: number; note: string; tone: NoteTone }) {
   return (
-    <div data-testid={`kpi-${id}`} className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-5">
+    <div data-testid={`kpi-${id}`} className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-line bg-surface p-4 sm:gap-2 sm:p-5">
       <span className="text-ink-soft">{label}</span>
-      <span className="font-display text-3xl font-semibold text-ink">{value}</span>
+      <span className="font-display text-2xl font-semibold text-ink sm:text-3xl">{value}</span>
       <span className={`text-[13px] ${NOTE_CLASS[tone]}`}>{note}</span>
     </div>
   );
@@ -165,11 +165,11 @@ export function DashboardPage() {
     return (
       <>
         {header}
-        <div role="status" aria-label="Cargando" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div role="status" aria-label="Cargando" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           {[1, 2, 3, 4].map((key) => (
             <Skeleton key={key} className="h-32" />
           ))}
-          <Skeleton className="h-72 sm:col-span-2 xl:col-span-4" />
+          <Skeleton className="col-span-2 h-72 xl:col-span-4" />
         </div>
       </>
     );
@@ -200,7 +200,7 @@ export function DashboardPage() {
     <>
       {header}
       <div className="flex flex-col gap-6">
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           <Kpi
             id="activeProjects"
             label="Proyectos activos"

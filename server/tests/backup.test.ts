@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { backupFolderName, dockerReachableUrl, listBucketFiles, type ListableBucket } from '../src/backup/backup';
+import { backupFolderName, dockerReachableUrl, listBucketFiles, makeRestorable, type ListableBucket } from '../src/backup/backup';
 
 describe('backupFolderName', () => {
-  it('usa fecha y hora local con ceros a la izquierda', () => {
-    expect(backupFolderName(new Date(2026, 0, 5, 9, 7))).toBe('2026-01-05_0907');
+  it('usa fecha y hora local hasta los segundos, con ceros a la izquierda', () => {
+    expect(backupFolderName(new Date(2026, 0, 5, 9, 7, 3))).toBe('2026-01-05_090703');
   });
 });
 
@@ -55,5 +55,12 @@ describe('listBucketFiles', () => {
   it('propaga el error de Storage', async () => {
     const bucket: ListableBucket = { list: async () => ({ data: null, error: new Error('sin permiso') }) };
     await expect(listBucketFiles(bucket)).rejects.toThrow('sin permiso');
+  });
+});
+
+describe('makeRestorable', () => {
+  it('permite restaurar sobre una base que ya tiene el esquema public', () => {
+    const sql = 'SET x = 1;\nCREATE SCHEMA public;\nCREATE TABLE public."Project" ();\n';
+    expect(makeRestorable(sql)).toBe('SET x = 1;\nCREATE SCHEMA IF NOT EXISTS public;\nCREATE TABLE public."Project" ();\n');
   });
 });

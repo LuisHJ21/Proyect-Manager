@@ -14,8 +14,8 @@ Que el responsable pueda sacar, con un solo comando y desde su PC, una copia com
 ## Uso
 
 ```bash
-npm run backup                 # crea respaldos/AAAA-MM-DD_HHMM/
-npm run backup -- D:/copias    # crea D:/copias/AAAA-MM-DD_HHMM/
+npm run backup                 # crea respaldos/AAAA-MM-DD_HHMMSS/
+npm run backup -- D:/copias    # crea D:/copias/AAAA-MM-DD_HHMMSS/
 ```
 
 Toma `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y `SUPABASE_BUCKET` (por defecto `anexos`) del entorno o del `.env` de la raíz. Para respaldar producción, el `.env` debe tener los valores de producción (o se pasan como variables al ejecutar).
@@ -23,8 +23,8 @@ Toma `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y `SUPABASE_BUCKE
 ## Resultado
 
 ```
-respaldos/2026-12-14_0930/
-  base.sql          volcado completo (pg_dump en texto plano)
+respaldos/2026-12-14_093012/
+  base.sql          volcado del esquema public (pg_dump en texto plano, sin dueños ni permisos)
   anexos/<nombre>   un archivo por objeto del bucket, con su nombre guardado (UUID)
 ```
 
@@ -34,6 +34,7 @@ Los nombres originales de los anexos están en la tabla `Attachment` del volcado
 
 ## Detalles
 
+- Se vuelca solo el esquema `public`, donde están las tablas de la aplicación, sus políticas RLS y `_prisma_migrations`. Los esquemas propios de Supabase (`auth`, `storage`…) no se copian: la aplicación no los usa y un proyecto nuevo ya los trae.
 - Si `DIRECT_URL` apunta a `localhost` o `127.0.0.1` (la base de Docker local), se cambia por `host.docker.internal` para que el contenedor la alcance.
 - El listado del bucket se pagina y recorre subcarpetas, aunque hoy todos los objetos están en la raíz.
 - Sin `SUPABASE_URL` o la clave de servicio, se respalda solo la base y se avisa de que los anexos no se copiaron.

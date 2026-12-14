@@ -10,7 +10,8 @@
     "test": "vitest run",
     "migrate": "node --env-file-if-exists=../.env scripts/migrate.mjs",
     "postinstall": "prisma generate",
-    "reset-password": "tsx --env-file-if-exists=../.env scripts/reset-password.ts"
+    "reset-password": "tsx --env-file-if-exists=../.env scripts/reset-password.ts",
+    "backup": "tsx --env-file-if-exists=../.env scripts/backup.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.8",

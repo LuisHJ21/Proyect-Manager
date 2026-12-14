@@ -1,0 +1,600 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T04:36:07.370Z",
+  "title": "Design System: PMCORE",
+  "extensions": {
+    "colorMeta": {
+      "night-page": {
+        "role": "neutral",
+        "displayName": "Night Page",
+        "canonical": "#0c1425",
+        "tonalRamp": [
+          "#1c2330",
+          "#2d3b59",
+          "#3a5387",
+          "#4268b9",
+          "#6b8aca",
+          "#9baed4",
+          "#c7d0e3",
+          "#eff1f6"
+        ]
+      },
+      "night-sidebar": {
+        "role": "neutral",
+        "displayName": "Night Sidebar",
+        "canonical": "#101a30",
+        "tonalRamp": [
+          "#1d2330",
+          "#2e3b59",
+          "#3b5286",
+          "#4368b8",
+          "#6c89c9",
+          "#9cadd4",
+          "#c8d0e3",
+          "#eff1f5"
+        ]
+      },
+      "slate-surface": {
+        "role": "neutral",
+        "displayName": "Slate Surface",
+        "canonical": "#17233b",
+        "tonalRamp": [
+          "#1e232f",
+          "#303d56",
+          "#3f5582",
+          "#4a6db1",
+          "#728dc4",
+          "#9fb0d0",
+          "#c9d1e1",
+          "#eff1f5"
+        ]
+      },
+      "slate-raised": {
+        "role": "neutral",
+        "displayName": "Slate Raised",
+        "canonical": "#202f4d",
+        "tonalRamp": [
+          "#1e242e",
+          "#323d55",
+          "#415680",
+          "#4d6eae",
+          "#748ec1",
+          "#a1b0cf",
+          "#cad1e0",
+          "#f0f1f5"
+        ]
+      },
+      "steel-line": {
+        "role": "neutral",
+        "displayName": "Steel Line",
+        "canonical": "#334360",
+        "tonalRamp": [
+          "#20252c",
+          "#364051",
+          "#495a78",
+          "#5a73a1",
+          "#7e93b7",
+          "#a7b3c9",
+          "#cdd3dd",
+          "#f0f2f4"
+        ]
+      },
+      "steel-control": {
+        "role": "neutral",
+        "displayName": "Steel Control",
+        "canonical": "#53627c",
+        "tonalRamp": [
+          "#22252a",
+          "#3b414c",
+          "#525d70",
+          "#677795",
+          "#8896ad",
+          "#adb5c3",
+          "#d0d4da",
+          "#f1f2f4"
+        ]
+      },
+      "chalk-ink": {
+        "role": "neutral",
+        "displayName": "Chalk Ink",
+        "canonical": "#f4f4f5",
+        "tonalRamp": [
+          "#252527",
+          "#414145",
+          "#5d5d64",
+          "#787883",
+          "#96969f",
+          "#b5b5bb",
+          "#d4d4d6",
+          "#f2f2f3"
+        ]
+      },
+      "chalk-nav": {
+        "role": "neutral",
+        "displayName": "Chalk Nav",
+        "canonical": "#d4d4d8",
+        "tonalRamp": [
+          "#252527",
+          "#414146",
+          "#5d5d64",
+          "#787883",
+          "#96969f",
+          "#b5b5bb",
+          "#d4d4d6",
+          "#f2f2f3"
+        ]
+      },
+      "chalk-soft": {
+        "role": "neutral",
+        "displayName": "Chalk Soft",
+        "canonical": "#a1a1aa",
+        "tonalRamp": [
+          "#252527",
+          "#414146",
+          "#5d5d64",
+          "#787884",
+          "#96969f",
+          "#b5b5bb",
+          "#d4d4d6",
+          "#f2f2f3"
+        ]
+      },
+      "ledger-indigo": {
+        "role": "primary",
+        "displayName": "Ledger Indigo",
+        "canonical": "#625ee1",
+        "tonalRamp": [
+          "#1a1933",
+          "#272661",
+          "#302d95",
+          "#332ece",
+          "#5f5bdb",
+          "#9492de",
+          "#c4c3e8",
+          "#eeeef7"
+        ]
+      },
+      "ledger-indigo-hover": {
+        "role": "primary",
+        "displayName": "Ledger Indigo Hover",
+        "canonical": "#7874f0",
+        "tonalRamp": [
+          "#181736",
+          "#232166",
+          "#27239e",
+          "#2620dc",
+          "#5550e6",
+          "#8e8be5",
+          "#c1bfeb",
+          "#ededf7"
+        ]
+      },
+      "pale-indigo-link": {
+        "role": "primary",
+        "displayName": "Pale Indigo Link",
+        "canonical": "#c5c7ff",
+        "tonalRamp": [
+          "#131439",
+          "#181b6f",
+          "#151aac",
+          "#0911f2",
+          "#3e44f8",
+          "#8084f0",
+          "#babcf0",
+          "#ececf9"
+        ]
+      },
+      "active-indigo": {
+        "role": "primary",
+        "displayName": "Active Indigo",
+        "canonical": "#343d73",
+        "tonalRamp": [
+          "#1f212d",
+          "#333854",
+          "#444c7d",
+          "#525eaa",
+          "#7882be",
+          "#a3a9cd",
+          "#cbcedf",
+          "#f0f1f5"
+        ]
+      },
+      "survey-mint": {
+        "role": "secondary",
+        "displayName": "Survey Mint",
+        "canonical": "#75ddc9",
+        "tonalRamp": [
+          "#1b322d",
+          "#295e54",
+          "#338e7d",
+          "#37c4a9",
+          "#63d3bd",
+          "#96dacd",
+          "#c5e5df",
+          "#eef6f5"
+        ]
+      },
+      "risk-bg": {
+        "role": "status",
+        "displayName": "Risk Bg",
+        "canonical": "#451a03",
+        "tonalRamp": [
+          "#382115",
+          "#6b371c",
+          "#a64b1b",
+          "#e95d13",
+          "#f08146",
+          "#eba885",
+          "#eecebc",
+          "#f8f0ec"
+        ]
+      },
+      "risk-fg": {
+        "role": "status",
+        "displayName": "Risk Fg",
+        "canonical": "#fdba8c",
+        "tonalRamp": [
+          "#392314",
+          "#6d3c1a",
+          "#aa5317",
+          "#ee690d",
+          "#f58a41",
+          "#eeae82",
+          "#efd0bb",
+          "#f8f1ec"
+        ]
+      },
+      "warn-bg": {
+        "role": "status",
+        "displayName": "Warn Bg",
+        "canonical": "#422006",
+        "tonalRamp": [
+          "#362416",
+          "#673f1f",
+          "#a05821",
+          "#df711c",
+          "#e8904d",
+          "#e6b289",
+          "#ecd2bf",
+          "#f8f2ed"
+        ]
+      },
+      "warn-fg": {
+        "role": "status",
+        "displayName": "Warn Fg",
+        "canonical": "#fde68a",
+        "tonalRamp": [
+          "#393114",
+          "#6d5d1a",
+          "#aa8d17",
+          "#eec10d",
+          "#f5d141",
+          "#eed882",
+          "#efe5bb",
+          "#f8f6ec"
+        ]
+      },
+      "ok-bg": {
+        "role": "status",
+        "displayName": "Ok Bg",
+        "canonical": "#064e3b",
+        "tonalRamp": [
+          "#16372e",
+          "#1e6955",
+          "#20a27f",
+          "#1ae2ad",
+          "#4bebc0",
+          "#88e8cf",
+          "#beece0",
+          "#edf8f5"
+        ]
+      },
+      "ok-fg": {
+        "role": "status",
+        "displayName": "Ok Fg",
+        "canonical": "#a7f3d0",
+        "tonalRamp": [
+          "#183527",
+          "#226446",
+          "#279a65",
+          "#25d685",
+          "#54e2a0",
+          "#8ee2bb",
+          "#c1ead7",
+          "#edf7f3"
+        ]
+      },
+      "info-bg": {
+        "role": "status",
+        "displayName": "Info Bg",
+        "canonical": "#263765",
+        "tonalRamp": [
+          "#1e222f",
+          "#303a57",
+          "#3e5183",
+          "#4965b3",
+          "#7187c5",
+          "#9facd1",
+          "#c9cfe1",
+          "#eff1f5"
+        ]
+      },
+      "info-fg": {
+        "role": "status",
+        "displayName": "Info Fg",
+        "canonical": "#c5c7ff",
+        "tonalRamp": [
+          "#131439",
+          "#181b6f",
+          "#151aac",
+          "#0911f2",
+          "#3e44f8",
+          "#8084f0",
+          "#babcf0",
+          "#ececf9"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Danger",
+        "canonical": "#b91c1c",
+        "tonalRamp": [
+          "#341818",
+          "#632323",
+          "#982929",
+          "#d42828",
+          "#df5656",
+          "#e18f8f",
+          "#e9c1c1",
+          "#f7eeee"
+        ]
+      },
+      "danger-hover": {
+        "role": "status",
+        "displayName": "Danger Hover",
+        "canonical": "#991b1b",
+        "tonalRamp": [
+          "#341919",
+          "#622525",
+          "#962b2b",
+          "#cf2c2c",
+          "#dc5a5a",
+          "#df9191",
+          "#e8c2c2",
+          "#f7eeee"
+        ]
+      },
+      "series-pv": {
+        "role": "data",
+        "displayName": "Series Pv",
+        "canonical": "#3987e5",
+        "tonalRamp": [
+          "#182535",
+          "#224065",
+          "#265b9b",
+          "#2475d7",
+          "#5394e2",
+          "#8db4e3",
+          "#c0d3ea",
+          "#edf2f7"
+        ]
+      },
+      "series-ev": {
+        "role": "data",
+        "displayName": "Series Ev",
+        "canonical": "#199e70",
+        "tonalRamp": [
+          "#18342b",
+          "#24634d",
+          "#299872",
+          "#29d298",
+          "#57deb0",
+          "#8fe1c4",
+          "#c2e9db",
+          "#eef7f4"
+        ]
+      },
+      "series-ac": {
+        "role": "data",
+        "displayName": "Series Ac",
+        "canonical": "#d95926",
+        "tonalRamp": [
+          "#342019",
+          "#623625",
+          "#964a2b",
+          "#d05a2c",
+          "#dc7f5a",
+          "#dfa791",
+          "#e8cdc2",
+          "#f7f0ee"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Título de página, uno por vista."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Título de tarjeta y de ventana."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Cifras grandes de indicadores."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto base de toda la aplicación."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Insignias, metadatos y encabezados de tabla."
+      }
+    },
+    "shadows": [
+      {
+        "name": "rest",
+        "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+        "purpose": "Tarjetas."
+      },
+      {
+        "name": "float",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "Menús, avisos, tooltips y elementos arrastrados."
+      },
+      {
+        "name": "modal",
+        "value": "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
+        "purpose": "Ventanas de diálogo y menús contextuales."
+      }
+    ],
+    "motion": [
+      {
+        "name": "color-change",
+        "value": "150ms ease",
+        "purpose": "Cambio de color en hover de botones y navegación; anulado con prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "mobile-max",
+        "value": "767px"
+      },
+      {
+        "name": "brand-compact",
+        "value": "380px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "La acción principal de cada vista.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5v14\"/></svg>Nuevo proyecto</button>",
+      "css": ".ds-btn-primary{font-family:'Inter Variable',system-ui,sans-serif;font-size:14px;font-weight:600;min-height:40px;padding:0 14px;border-radius:8px;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background-color 150ms;background:#625ee1;color:#fff;} .ds-btn-primary:hover{background:#7874f0;} .ds-btn-primary:active{filter:brightness(.92);} .ds-btn-primary:focus-visible{outline:2px solid #c5c7ff;outline-offset:2px;}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Acciones de apoyo junto a la primaria.",
+      "html": "<button class=\"ds-btn-secondary\">Añadir riesgo</button>",
+      "css": ".ds-btn-secondary{font-family:'Inter Variable',system-ui,sans-serif;font-size:14px;font-weight:600;min-height:40px;padding:0 14px;border-radius:8px;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background-color 150ms;background:#17233b;color:#f4f4f5;border:1px solid #53627c;} .ds-btn-secondary:hover{background:#202f4d;} .ds-btn-secondary:active{filter:brightness(.92);} .ds-btn-secondary:focus-visible{outline:2px solid #c5c7ff;outline-offset:2px;}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Solo acciones destructivas confirmadas.",
+      "html": "<button class=\"ds-btn-danger\">Eliminar</button>",
+      "css": ".ds-btn-danger{font-family:'Inter Variable',system-ui,sans-serif;font-size:14px;font-weight:600;min-height:40px;padding:0 14px;border-radius:8px;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background-color 150ms;background:#b91c1c;color:#fff;} .ds-btn-danger:hover{background:#991b1b;} .ds-btn-danger:active{filter:brightness(.92);} .ds-btn-danger:focus-visible{outline:2px solid #c5c7ff;outline-offset:2px;}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Acciones terciarias y de fila.",
+      "html": "<button class=\"ds-btn-ghost\">Exportar CSV</button>",
+      "css": ".ds-btn-ghost{font-family:'Inter Variable',system-ui,sans-serif;font-size:14px;font-weight:600;min-height:40px;padding:0 14px;border-radius:8px;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background-color 150ms;background:transparent;color:#d4d4d8;} .ds-btn-ghost:hover{background:#202f4d;} .ds-btn-ghost:active{filter:brightness(.92);} .ds-btn-ghost:focus-visible{outline:2px solid #c5c7ff;outline-offset:2px;}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo de texto de formulario.",
+      "html": "<label class=\"ds-label\">Nombre<input class=\"ds-input\" placeholder=\"Acta y objetivos aprobados\"></label>",
+      "css": ".ds-label{display:grid;gap:6px;font-family:'Inter Variable',system-ui,sans-serif;font-size:14px;color:#f4f4f5;} .ds-input{width:100%;box-sizing:border-box;background:#17233b;border:1px solid #53627c;border-radius:8px;padding:8px 12px;font:inherit;color:#f4f4f5;} .ds-input::placeholder{color:#a1a1aa;} .ds-input:hover{border-color:#a1a1aa;} .ds-input:focus-visible{border-color:#c5c7ff;outline:2px solid #c5c7ff;} .ds-input:active{border-color:#c5c7ff;}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Contenedor de toda sección.",
+      "html": "<section class=\"ds-card\"><h2 class=\"ds-card-title\">Hitos</h2><p class=\"ds-card-body\">Aún no hay hitos.</p></section>",
+      "css": ".ds-card{background:#17233b;border:1px solid #334360;border-radius:12px;padding:20px;box-shadow:0 1px 3px 0 rgb(0 0 0/.1),0 1px 2px -1px rgb(0 0 0/.1);font-family:'Inter Variable',system-ui,sans-serif;} .ds-card-title{margin:0 0 16px;font-family:'Space Grotesk Variable','Inter Variable',sans-serif;font-size:18px;font-weight:600;color:#f4f4f5;} .ds-card-body{margin:0;font-size:14px;color:#a1a1aa;} .ds-card:hover{border-color:#53627c;} .ds-card:focus-visible{outline:2px solid #c5c7ff;outline-offset:2px;} .ds-card:active{border-color:#53627c;}"
+    },
+    {
+      "name": "Status Badges",
+      "kind": "chip",
+      "refersTo": "badge-danger",
+      "description": "Estados como anotación al margen.",
+      "html": "<span class=\"ds-badge ds-risk\">En riesgo</span> <span class=\"ds-badge ds-warn\">Atención</span> <span class=\"ds-badge ds-ok\">En curso</span> <span class=\"ds-badge ds-info\">Información</span> <span class=\"ds-badge ds-neutral\">Pendiente</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;gap:4px;border-radius:9999px;padding:2px 10px;font-family:'Inter Variable',system-ui,sans-serif;font-size:12px;font-weight:600;white-space:nowrap;} .ds-risk{background:#451a03;color:#fdba8c;} .ds-warn{background:#422006;color:#fde68a;} .ds-ok{background:#064e3b;color:#a7f3d0;} .ds-info{background:#263765;color:#c5c7ff;} .ds-neutral{background:#202f4d;color:#d4d4d8;} .ds-badge:hover{filter:brightness(1.08);} .ds-badge:focus-visible{outline:2px solid #c5c7ff;outline-offset:2px;} .ds-badge:active{filter:brightness(.95);}"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link-active",
+      "description": "Destinos generales del perfil.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-link ds-active\" href=\"#\">Inicio</a><a class=\"ds-nav-link\" href=\"#\">Proyectos</a><a class=\"ds-nav-link\" href=\"#\">Calendario</a></nav>",
+      "css": ".ds-nav{display:grid;gap:4px;width:240px;background:#101a30;padding:16px;font-family:'Inter Variable',system-ui,sans-serif;} .ds-nav-link{display:flex;align-items:center;min-height:40px;padding:0 12px;border-radius:8px;font-size:14px;color:#d4d4d8;text-decoration:none;transition:background-color 150ms;} .ds-nav-link:hover{background:#202f4d;} .ds-nav-link:focus-visible{outline:2px solid #c5c7ff;outline-offset:2px;} .ds-nav-link:active{background:#202f4d;} .ds-active{background:#343d73;color:#c5c7ff;font-weight:600;} .ds-active:hover{background:#343d73;}"
+    },
+    {
+      "name": "Brand Mark",
+      "kind": "custom",
+      "description": "Marca JL. | PMCORE.",
+      "html": "<a class=\"ds-brand\" href=\"#\"><span class=\"ds-jl\">JL<span class=\"ds-dot\">.</span></span><span class=\"ds-bar\">|</span><span class=\"ds-name\">PMCORE</span></a>",
+      "css": ".ds-brand{display:inline-flex;align-items:center;gap:10px;color:#f4f4f5;text-decoration:none;} .ds-jl{font-family:'Inter Variable',sans-serif;font-size:24px;font-weight:700;letter-spacing:-0.05em;} .ds-dot{color:#75ddc9;} .ds-bar{font-size:18px;} .ds-name{font-family:'Space Grotesk Variable','Inter Variable',sans-serif;font-size:18px;font-weight:700;} .ds-brand:hover{opacity:.9;} .ds-brand:focus-visible{outline:2px solid #c5c7ff;outline-offset:2px;} .ds-brand:active{opacity:.8;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "La bitácora de obra",
+    "overview": "PMCORE es el cuaderno de trabajo del proyecto: un registro serio y ordenado donde cada tarea, riesgo, cambio y decisión queda anotado y se puede rastrear. La interfaz funciona como un buen cuaderno de obra, con páginas oscuras y tranquilas, letra legible y anotaciones en color solo donde algo exige atención. No decora ni vende; deja que los datos del proyecto lleven el peso.\n\nEl fondo azul marino profundo baja la fatiga en jornadas largas. Los tonos de superficie apilan las capas: página, barra lateral, tarjeta y elemento elevado. El índigo marca la acción y la selección; el verde menta del punto de la marca es la única nota personal. Los colores de estado (riesgo, atención, en curso, información) son anotaciones al margen: fondos oscuros con texto claro del mismo matiz, nunca rellenos saturados.\n\nEste sistema rechaza tres cosas. La primera, el aspecto de MS Project: grillas grises densas y menús de escritorio antiguo. La segunda, el SaaS genérico: degradados, tarjetas brillantes, ilustraciones de personajes y tono de marketing dentro de la aplicación. La tercera, el color decorativo que compite con los estados. La aplicación es solo oscura: no se improvisan pantallas claras.",
+    "keyCharacteristics": [
+      "Tema oscuro único (`color-scheme: dark`) con profundidad por capas de tono.",
+      "Un solo color de acción (índigo) y un solo acento de marca (menta).",
+      "Estados como anotaciones: fondo oscuro con texto claro del mismo matiz.",
+      "Cifras tabulares en toda la aplicación, porque es un registro de números.",
+      "Densidad de herramienta de trabajo: texto base de 14 px y controles de 40 px."
+    ],
+    "rules": [
+      {
+        "name": "The Margin Note Rule",
+        "body": "Un estado se escribe como una anotación al margen: fondo oscuro con texto claro del mismo matiz. Nunca un relleno saturado con texto blanco, que queda reservado a Danger en acciones destructivas.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Ink Rule",
+        "body": "El índigo es el único color de acción. Si dos botones de una vista son índigo, uno de ellos debe ser secundario.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ledger Figures Rule",
+        "body": "Toda cifra (monto, fecha, porcentaje o índice) se muestra con cifras tabulares. Una columna de números que baila es un error.",
+        "section": "typography"
+      },
+      {
+        "name": "The Float Only Rule",
+        "body": "Una sombra marcada significa que el elemento está encima del contenido y se puede cerrar. Nada que esté en el flujo de la página lleva más que la sombra de reposo.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** usar solo los tokens del tema (`bg-surface`, `text-ink-soft`, `border-line`…). Los hexadecimales viven en `index.css` y en `lib/display.ts`.",
+      "**Do** escribir los estados con la pareja fondo oscuro y texto claro del mismo matiz (`bg-risk-bg text-risk-fg`).",
+      "**Do** mantener los controles táctiles en al menos 40 px de alto, o 44 px en la navegación compacta.",
+      "**Do** reservar la sombra marcada (`shadow-lg`, `shadow-xl`) para lo que flota y se puede cerrar.",
+      "**Do** usar consultas de contenedor cuando un bloque cambia de columnas según su ancho.",
+      "**Do** respetar `prefers-reduced-motion`; las transiciones de color duran 150 ms."
+    ],
+    "donts": [
+      "**Don't** imitar a MS Project: grillas grises densas, menús de escritorio o barras de herramientas con muchos iconos.",
+      "**Don't** usar degradados, tarjetas brillantes, ilustraciones de personajes ni tono de marketing.",
+      "**Don't** añadir color decorativo que compita con los estados de riesgo, atención y en curso.",
+      "**Don't** crear pantallas claras ni mezclar temas: la aplicación es solo oscura.",
+      "**Don't** usar Survey Mint fuera de la marca ni un segundo color de acción junto al índigo.",
+      "**Don't** mostrar cifras sin `tabular-nums`."
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 type Kind = 'success' | 'error';
 type Toast = { id: number; message: string; kind: Kind };
@@ -9,11 +9,18 @@ let nextId = 1;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  // Al desmontarse no debe quedar ningún temporizador vivo que actualice el estado.
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   const show = useCallback((message: string, kind: Kind) => {
     const id = nextId++;
     setToasts((current) => [...current, { id, message, kind }]);
-    setTimeout(() => setToasts((current) => current.filter((t) => t.id !== id)), kind === 'error' ? 8000 : 4000);
+    const timer = setTimeout(() => {
+      timers.current.delete(timer);
+      setToasts((current) => current.filter((t) => t.id !== id));
+    }, kind === 'error' ? 8000 : 4000);
+    timers.current.add(timer);
   }, []);
 
   const value = useMemo<ToastApi>(

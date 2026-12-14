@@ -1,13 +1,13 @@
 import { diffDays, localToday } from '@pm/shared';
 import { useQuery } from '@tanstack/react-query';
-import { CircleAlert, Clock, FileText, Flag, GitPullRequestArrow, PackageCheck, Siren } from 'lucide-react';
+import { CircleAlert, Clock, FileText, Flag, GitPullRequestArrow, PackageCheck, RefreshCw, Siren } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { api, errorMessage, isBlockingError } from '../api/client';
 import type { Dashboard } from '../api/types';
 import { useAuth } from '../auth/AuthProvider';
 import { ErrorState } from '../components/ErrorState';
-import { Avatar, AvatarStack, EmptyState, HealthBadge, PageHeader, ProgressBar, Skeleton } from '../components/ui';
+import { Avatar, AvatarStack, Button, EmptyState, HealthBadge, PageHeader, ProgressBar, Skeleton } from '../components/ui';
 import { projectColor, shortDate } from '../lib/display';
 import { greeting, longDate } from '../lib/greeting';
 import { formatHours } from '../components/tasks/TimeEntries';
@@ -92,7 +92,7 @@ function AttentionList({ items, more = [], today }: { items: Dashboard['attentio
                   <PackageCheck size={16} className="mt-0.5 shrink-0 text-risk-fg" aria-hidden="true" />
                   <span className="min-w-0">
                     <span className="sr-only">{KIND_LABEL[item.kind]}: </span>
-                    <span className="block font-medium text-ink">
+                    <span className="line-clamp-2 font-medium text-ink [overflow-wrap:anywhere]">
                       ENT-{item.number} · {item.title} está vencido
                     </span>
                     <span className="block text-xs text-ink-soft">
@@ -110,7 +110,7 @@ function AttentionList({ items, more = [], today }: { items: Dashboard['attentio
                   <FileText size={16} className="mt-0.5 shrink-0 text-warn-fg" aria-hidden="true" />
                   <span className="min-w-0">
                     <span className="sr-only">{KIND_LABEL[item.kind]}: </span>
-                    <span className="block font-medium text-ink">{item.title}</span>
+                    <span className="line-clamp-2 font-medium text-ink [overflow-wrap:anywhere]">{item.title}</span>
                     <span className="block text-xs text-ink-soft">{item.projectName}</span>
                   </span>
                 </Link>
@@ -124,7 +124,7 @@ function AttentionList({ items, more = [], today }: { items: Dashboard['attentio
                   <GitPullRequestArrow size={16} className="mt-0.5 shrink-0 text-warn-fg" aria-hidden="true" />
                   <span className="min-w-0">
                     <span className="sr-only">{KIND_LABEL[item.kind]}: </span>
-                    <span className="block font-medium text-ink">
+                    <span className="line-clamp-2 font-medium text-ink [overflow-wrap:anywhere]">
                       CR-{item.number} · {item.title}
                     </span>
                     <span className="block text-xs text-ink-soft">Aprobado sin aplicar · {item.projectName}</span>
@@ -140,7 +140,7 @@ function AttentionList({ items, more = [], today }: { items: Dashboard['attentio
                   <Siren size={16} className="mt-0.5 shrink-0 text-risk-fg" aria-hidden="true" />
                   <span className="min-w-0">
                     <span className="sr-only">{KIND_LABEL[item.kind]}: </span>
-                    <span className="block font-medium text-ink">
+                    <span className="line-clamp-2 font-medium text-ink [overflow-wrap:anywhere]">
                       INC-{item.number} · {item.title}
                     </span>
                     <span className="block text-xs text-ink-soft">
@@ -164,7 +164,7 @@ function AttentionList({ items, more = [], today }: { items: Dashboard['attentio
                 )}
                 <span className="min-w-0">
                     <span className="sr-only">{KIND_LABEL[item.kind]}: </span>
-                  <span className="block font-medium text-ink">{item.title}</span>
+                  <span className="line-clamp-2 font-medium text-ink [overflow-wrap:anywhere]">{item.title}</span>
                   <span className="block text-xs text-ink-soft">
                     {isTask ? `Venció hace ${plural(days, 'día', 'días')}` : `Riesgo alto, puntaje ${item.score}`} · {item.projectName}
                     {isTask && item.unassigned && <span className="font-semibold text-warn-fg"> · sin responsable</span>}
@@ -186,7 +186,27 @@ export function DashboardPage() {
   const now = new Date();
   const today = localToday(now);
 
-  const header = <PageHeader title="Panel" description={`${greeting(now, user?.name ?? '')} · ${longDate(now)}`} />;
+  // Misma clave que el menú lateral: no añade otra petición.
+  const allProjects = useQuery({ queryKey: ['projects'], queryFn: () => api<{ id: string }[]>('/api/projects') });
+  const updatedAt = dashboard.dataUpdatedAt ? new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit' }).format(dashboard.dataUpdatedAt) : null;
+
+  const header = (
+    <PageHeader
+      title="Panel"
+      description={`${greeting(now, user?.name ?? '')} · ${longDate(now)}`}
+      actions={
+        updatedAt && (
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-ink-soft">Actualizado a las {updatedAt}</span>
+            <Button variant="secondary" onClick={() => void dashboard.refetch()} disabled={dashboard.isFetching}>
+              <RefreshCw size={16} aria-hidden="true" className={dashboard.isFetching ? 'motion-safe:animate-spin' : ''} />
+              Actualizar
+            </Button>
+          </div>
+        )
+      }
+    />
+  );
 
   if (dashboard.isPending) {
     return (
@@ -216,7 +236,17 @@ export function DashboardPage() {
     return (
       <>
         {header}
-        <EmptyState>Aún no hay proyectos activos. Crea tu primer proyecto con el botón «Nuevo proyecto».</EmptyState>
+        {allProjects.data?.length ? (
+          <EmptyState>
+            Ningún proyecto está en curso. Los cerrados y en pausa siguen en{' '}
+            <Link to="/proyectos" className="font-semibold text-link hover:underline">
+              Proyectos
+            </Link>
+            .
+          </EmptyState>
+        ) : (
+          <EmptyState>Aún no hay proyectos activos. Crea tu primer proyecto con el botón «Nuevo proyecto».</EmptyState>
+        )}
       </>
     );
   }
@@ -272,7 +302,7 @@ export function DashboardPage() {
                         <Link to={`/proyectos/${milestone.projectId}/hitos`} className="flex gap-2.5 px-5 py-3 transition-colors duration-150 hover:bg-raised">
                           <Flag size={16} className="mt-0.5 shrink-0 text-link" aria-hidden="true" />
                           <span className="min-w-0">
-                            <span className="block font-medium text-ink">{milestone.name}</span>
+                            <span className="line-clamp-2 font-medium text-ink [overflow-wrap:anywhere]">{milestone.name}</span>
                             <span className="block text-xs text-ink-soft">
                               {shortDate(milestone.dueDate)} · {milestone.projectName}
                             </span>

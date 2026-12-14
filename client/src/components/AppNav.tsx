@@ -58,7 +58,7 @@ export function Brand() {
         <span className="text-brand-accent">.</span>
       </span>
 
-      <span className="text-ink text-lg">|</span>
+      <span className="text-ink text-lg max-[380px]:hidden" aria-hidden="true">|</span>
       {/* <MonitorActivity size={50} aria-hidden="true" />
       <span className="max-[380px]:hidden font-display text-lg font-bold">
         PM-JL
@@ -269,7 +269,7 @@ export function CompactSidebar({
               {to === "/mis-tareas" && openTasks > 0 && (
                 <span
                   aria-hidden="true"
-                  className="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] leading-4 font-semibold text-white"
+                  className="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-primary px-1 text-center text-xs leading-4 font-semibold text-white"
                 >
                   {openTasks}
                 </span>
@@ -354,7 +354,7 @@ export function MobileNav({
                 isMyTasks ? `${label}, ${openTasks} abiertas` : undefined
               }
               className={({ isActive }) =>
-                `flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium ${isActive ? "text-link" : "text-ink-soft"}`
+                `flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium ${isActive ? "text-link" : "text-ink-soft"}`
               }
             >
               <Icon size={20} aria-hidden="true" />
@@ -370,7 +370,7 @@ export function MobileNav({
             aria-expanded={moreOpen}
             aria-label="Más secciones"
             onClick={() => setMoreOpen((open) => !open)}
-            className="flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium text-ink-soft"
+            className="flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-ink-soft"
           >
             <MoreHorizontal size={20} aria-hidden="true" />
             <span>Más</span>

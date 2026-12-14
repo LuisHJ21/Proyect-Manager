@@ -1,5 +1,6 @@
 import { focusManager } from '@tanstack/react-query';
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { greeting } from '../src/lib/greeting';
 import { apiError, mockApi, pmUser, renderApp, signedInAs } from './helpers';
@@ -175,6 +176,32 @@ describe('pulido del panel', () => {
     renderApp('/');
     expect(await screen.findByRole('link', { name: /^Tarea vencida: Permisos de obra/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^Riesgo: Retraso del proveedor/ })).toBeInTheDocument();
+  });
+});
+
+describe('detalles del panel (P3)', () => {
+  it('dice a qué hora se actualizó y permite actualizar', async () => {
+    const api = mockApi(routes(dashboard));
+    renderApp('/');
+    expect(await screen.findByText(/^Actualizado a las \d{2}:\d{2}$/)).toBeInTheDocument();
+    const calls = () => api.calls.filter((c) => c.key === 'GET /api/dashboard').length;
+    const before = calls();
+    await userEvent.click(screen.getByRole('button', { name: 'Actualizar' }));
+    await waitFor(() => expect(calls()).toBe(before + 1));
+  });
+
+  it('sin activos pero con otros proyectos no invita a crear el primero', async () => {
+    mockApi({ ...routes(empty), 'GET /api/projects': [{ id: 'x', name: 'Viejo', status: 'CLOSED' }] });
+    renderApp('/');
+    expect(await screen.findByText(/Ningún proyecto está en curso/)).toBeInTheDocument();
+    expect(screen.queryByText(/Crea tu primer proyecto/)).not.toBeInTheDocument();
+  });
+
+  it('el avatar junto al nombre no se lee dos veces', async () => {
+    mockApi(routes(dashboard));
+    renderApp('/');
+    await screen.findByText(/4 abiertas/);
+    expect(screen.getAllByText('CV').every((el) => el.getAttribute('aria-hidden') === 'true')).toBe(true);
   });
 });
 

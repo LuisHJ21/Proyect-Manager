@@ -58,6 +58,16 @@ export function AppLayout() {
           <header className="flex min-w-0 items-center justify-between gap-2 border-b border-line bg-sidebar px-3 py-3 sm:px-4">
             <Brand />
             <div className="flex shrink-0 items-center gap-1">
+              {isPm && !inProject && (
+                <button
+                  type="button"
+                  aria-label="Nuevo proyecto"
+                  onClick={() => setCreating(true)}
+                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-primary text-white hover:bg-primary-hover"
+                >
+                  <Plus size={18} aria-hidden="true" />
+                </button>
+              )}
               {showBell && <NotificationBell />}
               {user && <Avatar name={user.name} />}
               <NavLink
@@ -78,7 +88,7 @@ export function AppLayout() {
             </div>
           </header>
         )}
-        {isPm && !inProject && (
+        {isPm && !inProject && !isMobile && (
           <div className="flex justify-end border-b border-line px-4 py-3 md:px-8">
             <Button onClick={() => setCreating(true)}>
               <Plus size={16} aria-hidden="true" />

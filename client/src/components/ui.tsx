@@ -97,9 +97,9 @@ export function Skeleton({ className = '' }: { className?: string }) {
 }
 
 export function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' | 'lg' }) {
-  const sizes = { sm: 'h-6 w-6 text-[10px]', md: 'h-7 w-7 text-[11px]', lg: 'h-8 w-8 text-xs' };
+  const sizes = { sm: 'h-6 w-6 text-xs', md: 'h-7 w-7 text-xs', lg: 'h-8 w-8 text-xs' };
   return (
-    <span title={name} className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white ${sizes[size]}`} style={{ backgroundColor: avatarColor(name) }}>
+    <span title={name} aria-hidden="true" className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white ${sizes[size]}`} style={{ backgroundColor: avatarColor(name) }}>
       {initials(name)}
     </span>
   );
@@ -110,13 +110,13 @@ export function AvatarStack({ people, max = 2 }: { people: { id: string; name: s
   const shown = people.slice(0, max);
   const extra = people.length - shown.length;
   return (
-    <span className="inline-flex items-center" aria-label={`Equipo: ${people.map((p) => p.name).join(', ')}`}>
+    <span role="img" className="inline-flex items-center" aria-label={`Equipo: ${people.map((p) => p.name).join(', ')}`}>
       {shown.map((person, index) => (
         <span key={person.id} className={`rounded-full border-2 border-surface ${index > 0 ? '-ml-2' : ''}`}>
           <Avatar name={person.name} />
         </span>
       ))}
-      {extra > 0 && <span className="-ml-2 inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-surface bg-raised text-[11px] font-semibold text-ink-nav">+{extra}</span>}
+      {extra > 0 && <span className="-ml-2 inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-surface bg-raised text-xs font-semibold text-ink-nav" aria-hidden="true">+{extra}</span>}
     </span>
   );
 }

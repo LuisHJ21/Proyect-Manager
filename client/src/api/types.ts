@@ -97,8 +97,21 @@ export type TeamWorkload = {
 };
 
 export type Dashboard = {
-  totals: { activeProjects: number; atRiskProjects: number; attentionProjects?: number; overdueTasks: number; overdueProjects: number; highRisks: number; overBudgetProjects: number };
-  projects: { id: string; name: string; progress: number; endDate: string | null; health: Health | null; team: PersonRef[]; overBudget?: boolean }[];
+  totals: { activeProjects: number; pausedProjects?: number; atRiskProjects: number; attentionProjects?: number; overdueTasks: number; overdueProjects: number; highRisks: number; overBudgetProjects: number };
+  projects: {
+    id: string;
+    name: string;
+    progress: number;
+    endDate: string | null;
+    health: Health | null;
+    team: PersonRef[];
+    overBudget?: boolean;
+    paused?: boolean;
+    cpi?: number | null;
+    spi?: number | null;
+    /** Umbral de CPI y SPI del proyecto, como fracción (0,9). */
+    indexMin?: number;
+  }[];
   attention: (
     | { kind: 'task'; id: string; title: string; projectId: string; projectName: string; dueDate: string; unassigned?: boolean; score?: undefined }
     | { kind: 'risk'; id: string; title: string; projectId: string; projectName: string; score: number; dueDate?: undefined }

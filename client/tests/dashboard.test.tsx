@@ -2,7 +2,6 @@ import { focusManager } from '@tanstack/react-query';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
-import { greeting } from '../src/lib/greeting';
 import { apiError, mockApi, pmUser, renderApp, signedInAs } from './helpers';
 
 const dashboard = {
@@ -26,21 +25,14 @@ const routes = (data: unknown) => ({ ...signedInAs(pmUser), 'GET /api/projects':
 
 afterEach(() => focusManager.setFocused(undefined));
 
-describe('greeting', () => {
-  it('cambia según la hora, con el primer nombre', () => {
-    expect(greeting(new Date(2026, 10, 7, 11, 59), 'Paula Ramos')).toBe('Buenos días, Paula');
-    expect(greeting(new Date(2026, 10, 7, 12, 0), 'Paula Ramos')).toBe('Buenas tardes, Paula');
-    expect(greeting(new Date(2026, 10, 7, 18, 59), 'Paula Ramos')).toBe('Buenas tardes, Paula');
-    expect(greeting(new Date(2026, 10, 7, 19, 0), 'Paula Ramos')).toBe('Buenas noches, Paula');
-  });
-});
 
 describe('panel general', () => {
   it('es el inicio del PM y muestra indicadores, salud, carga, atención e hitos', async () => {
     mockApi(routes(dashboard));
     renderApp('/');
     expect(await screen.findByRole('heading', { level: 1, name: 'Panel' })).toBeInTheDocument();
-    expect(screen.getByText(/^Buen.*, Paula · /)).toBeInTheDocument();
+    // Sin saludo (F16): solo la fecha.
+    expect(screen.queryByText(/Buen(os|as) /)).not.toBeInTheDocument();
     const attentionHeading = await screen.findByRole('heading', { name: 'Requiere atención' });
     const healthHeading = screen.getByRole('heading', { name: 'Salud de los proyectos' });
     // En pantallas estrechas lo accionable va primero: también en el orden del documento.
@@ -282,5 +274,55 @@ describe('carga semanal por proyecto', () => {
     expect(first).toHaveTextContent('Portal 10 h');
     expect(first).toHaveTextContent('Obra 6 h');
     expect(second).not.toHaveTextContent('Portal');
+  });
+});
+
+describe('pendientes del panel (F24, F20, CPI/SPI)', () => {
+  const paused = { id: 'p2', name: 'Sede norte', progress: 40, endDate: null, health: null, paused: true, overBudget: false, cpi: null, spi: null, indexMin: 0.9, team: [] };
+  const active = { ...dashboard.projects[0], paused: false, cpi: 0.85, spi: 1.02, indexMin: 0.9 };
+  const withPaused = { ...dashboard, totals: { ...dashboard.totals, pausedProjects: 1 }, projects: [active, paused] };
+
+  it('los proyectos en pausa llevan su insignia y el indicador los cuenta aparte', async () => {
+    mockApi(routes(withPaused));
+    renderApp('/panel');
+    const main = within(await screen.findByRole('main'));
+    expect(await main.findByTestId('kpi-activeProjects')).toHaveTextContent('1 en riesgo · 2 en atención · 1 en pausa');
+    const row = main.getByRole('link', { name: 'Sede norte' }).closest('tr')!;
+    expect(within(row).getByText('En pausa')).toBeInTheDocument();
+  });
+
+  it('si todos están en pausa el panel se muestra igual', async () => {
+    mockApi(routes({ ...empty, totals: { ...empty.totals, pausedProjects: 1 }, projects: [paused] }));
+    renderApp('/panel');
+    expect(await screen.findByRole('link', { name: 'Sede norte' })).toBeInTheDocument();
+    expect(screen.queryByText(/Ningún proyecto está en curso|Crea tu primer proyecto/)).not.toBeInTheDocument();
+  });
+
+  it('muestra CPI y SPI, en rojo los que están bajo el umbral del proyecto', async () => {
+    mockApi(routes(withPaused));
+    renderApp('/panel');
+    const main = within(await screen.findByRole('main'));
+    const row = (await main.findByRole('link', { name: 'Nueva sucursal' })).closest('tr')!;
+    expect(within(row).getByText('CPI 0,85')).toHaveClass('text-risk-fg');
+    expect(within(row).getByText('SPI 1,02')).not.toHaveClass('text-risk-fg');
+    const pausedRow = main.getByRole('link', { name: 'Sede norte' }).closest('tr')!;
+    expect(within(pausedRow).getByText('CPI —')).toBeInTheDocument();
+  });
+
+  it('«Mis proyectos» se guarda en la dirección y pide el panel propio', async () => {
+    const api = mockApi({ ...routes(withPaused), 'GET /api/dashboard?scope=mine': { ...dashboard, projects: [active] } });
+    renderApp('/panel');
+    const mine = await screen.findByRole('button', { name: 'Mis proyectos' });
+    expect(screen.getByRole('button', { name: 'Todos' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(mine);
+    await waitFor(() => expect(api.calls.some((c) => c.key === 'GET /api/dashboard?scope=mine')).toBe(true));
+    expect(mine).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('con «Mis proyectos» y ninguno propio lo dice y ofrece ver todos', async () => {
+    mockApi({ ...routes(dashboard), 'GET /api/dashboard?scope=mine': empty });
+    renderApp('/panel?vista=mios');
+    expect(await screen.findByText(/No eres miembro de ningún proyecto activo/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ver todos' })).toBeInTheDocument();
   });
 });

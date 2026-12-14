@@ -2,14 +2,14 @@ import { diffDays, localToday } from '@pm/shared';
 import { useQuery } from '@tanstack/react-query';
 import { CircleAlert, Clock, FileText, Flag, GitPullRequestArrow, PackageCheck, RefreshCw, Siren } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api, errorMessage, isBlockingError } from '../api/client';
 import type { Dashboard } from '../api/types';
-import { useAuth } from '../auth/AuthProvider';
 import { ErrorState } from '../components/ErrorState';
-import { Avatar, AvatarStack, Button, EmptyState, HealthBadge, PageHeader, ProgressBar, Skeleton } from '../components/ui';
+import { Avatar, AvatarStack, Badge, Button, EmptyState, HealthBadge, PageHeader, ProgressBar, Skeleton } from '../components/ui';
 import { projectColor, shortDate } from '../lib/display';
-import { greeting, longDate } from '../lib/greeting';
+import { formatIndex } from '../lib/evmDisplay';
+import { longDate } from '../lib/greeting';
 import { formatHours } from '../components/tasks/TimeEntries';
 
 type NoteTone = 'soft' | 'risk' | 'warn' | 'ok';
@@ -76,6 +76,17 @@ function Section({ title, action, children }: { title: string; action?: ReactNod
     </section>
   );
 }
+
+/** «CPI 0,85»: en rojo si queda bajo el umbral del proyecto, la misma regla que lo pone en atención. */
+function IndexValue({ label, value = null, min = 0.9 }: { label: string; value?: number | null; min?: number }) {
+  const low = value !== null && value < min;
+  return <span className={low ? 'font-semibold text-risk-fg' : undefined}>{`${label} ${formatIndex(value)}`}</span>;
+}
+
+const SCOPES = [
+  { id: 'all', label: 'Todos' },
+  { id: 'mine', label: 'Mis proyectos' },
+] as const;
 
 function AttentionList({ items, more = [], today }: { items: Dashboard['attention']; more?: Dashboard['attentionMore']; today: string }) {
   if (items.length === 0) return <p className="px-5 py-4 text-sm text-ink-soft">Nada requiere atención</p>;
@@ -181,8 +192,14 @@ function AttentionList({ items, more = [], today }: { items: Dashboard['attentio
 }
 
 export function DashboardPage() {
-  const { user } = useAuth();
-  const dashboard = useQuery({ queryKey: ['dashboard'], queryFn: () => api<Dashboard>('/api/dashboard') });
+  // «Mis proyectos» vive en la dirección (?vista=mios): un enlace o recargar lo conservan.
+  const [params, setParams] = useSearchParams();
+  const mine = params.get('vista') === 'mios';
+  const showAll = () => setParams({}, { replace: true });
+  const dashboard = useQuery({
+    queryKey: ['dashboard', mine ? 'mine' : 'all'],
+    queryFn: () => api<Dashboard>(mine ? '/api/dashboard?scope=mine' : '/api/dashboard'),
+  });
   const now = new Date();
   const today = localToday(now);
 
@@ -193,17 +210,35 @@ export function DashboardPage() {
   const header = (
     <PageHeader
       title="Panel"
-      description={`${greeting(now, user?.name ?? '')} · ${longDate(now)}`}
+      description={longDate(now)}
       actions={
-        updatedAt && (
-          <div className="flex items-center gap-3">
-            <span className="text-sm text-ink-soft">Actualizado a las {updatedAt}</span>
-            <Button variant="secondary" onClick={() => void dashboard.refetch()} disabled={dashboard.isFetching}>
-              <RefreshCw size={16} aria-hidden="true" className={dashboard.isFetching ? 'motion-safe:animate-spin' : ''} />
-              Actualizar
-            </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <div role="group" aria-label="Proyectos del panel" className="inline-flex rounded-lg border border-control bg-surface p-0.5">
+            {SCOPES.map((option) => {
+              const pressed = (option.id === 'mine') === mine;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={pressed}
+                  onClick={() => (option.id === 'mine' ? setParams({ vista: 'mios' }, { replace: true }) : showAll())}
+                  className={`min-h-9 cursor-pointer rounded-md px-3 text-sm font-semibold transition-colors duration-150 ${pressed ? 'bg-primary text-white' : 'text-ink-nav hover:bg-raised'}`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
           </div>
-        )
+          {updatedAt && (
+            <>
+              <span className="text-sm text-ink-soft">Actualizado a las {updatedAt}</span>
+              <Button variant="secondary" onClick={() => void dashboard.refetch()} disabled={dashboard.isFetching}>
+                <RefreshCw size={16} aria-hidden="true" className={dashboard.isFetching ? 'motion-safe:animate-spin' : ''} />
+                Actualizar
+              </Button>
+            </>
+          )}
+        </div>
       }
     />
   );
@@ -232,11 +267,21 @@ export function DashboardPage() {
 
   const { totals, projects, attention, attentionMore, unassigned, workload, upcomingMilestones } = dashboard.data!;
 
-  if (totals.activeProjects === 0) {
+  // Con proyectos en pausa el panel se muestra: van al final de la tabla de salud.
+  if (projects.length === 0) {
     return (
       <>
         {header}
-        {allProjects.data?.length ? (
+        {mine ? (
+          <EmptyState>
+            <span className="flex flex-col items-center gap-3">
+              No eres miembro de ningún proyecto activo.
+              <Button variant="secondary" onClick={showAll}>
+                Ver todos
+              </Button>
+            </span>
+          </EmptyState>
+        ) : allProjects.data?.length ? (
           <EmptyState>
             Ningún proyecto está en curso. Los cerrados y en pausa siguen en{' '}
             <Link to="/proyectos" className="font-semibold text-link hover:underline">
@@ -260,7 +305,7 @@ export function DashboardPage() {
             id="activeProjects"
             label="Proyectos activos"
             value={totals.activeProjects}
-            note={`${totals.atRiskProjects} en riesgo · ${totals.attentionProjects ?? 0} en atención`}
+            note={`${totals.atRiskProjects} en riesgo · ${totals.attentionProjects ?? 0} en atención${totals.pausedProjects ? ` · ${totals.pausedProjects} en pausa` : ''}`}
             tone={totals.atRiskProjects > 0 ? 'risk' : totals.attentionProjects ? 'warn' : 'ok'}
             to="/proyectos"
           />
@@ -325,6 +370,7 @@ export function DashboardPage() {
                         <th className="px-3 py-3 font-semibold">Equipo</th>
                         <th className="px-3 py-3 font-semibold">Avance</th>
                         <th className="px-3 py-3 font-semibold">Salud</th>
+                        <th className="px-3 py-3 font-semibold">CPI · SPI</th>
                         <th className="px-5 py-3 font-semibold">Fin</th>
                       </tr>
                     </thead>
@@ -351,7 +397,14 @@ export function DashboardPage() {
                               <span className="text-sm text-ink-nav">{project.progress} %</span>
                             </div>
                           </td>
-                          <td className="col-start-2 row-start-1 justify-self-end @xl:px-3 @xl:py-3">{project.health && <HealthBadge health={project.health} />}</td>
+                          <td className="col-start-2 row-start-1 justify-self-end @xl:px-3 @xl:py-3">
+                            {project.paused ? <Badge>En pausa</Badge> : project.health && <HealthBadge health={project.health} />}
+                          </td>
+                          <td className="col-span-2 row-start-3 text-sm whitespace-nowrap text-ink-nav @xl:px-3 @xl:py-3">
+                            <IndexValue label="CPI" value={project.cpi} min={project.indexMin} />
+                            {' · '}
+                            <IndexValue label="SPI" value={project.spi} min={project.indexMin} />
+                          </td>
                           <td className="col-start-2 row-start-2 justify-self-end text-sm whitespace-nowrap text-ink-nav @xl:px-5 @xl:py-3 @xl:text-base">
                             {project.endDate && <span className="@xl:hidden">Fin </span>}
                             {shortDate(project.endDate)}
@@ -363,7 +416,8 @@ export function DashboardPage() {
                 </div>
                 <p className="border-t border-line px-5 py-3 text-xs text-ink-soft">
                   En riesgo: fecha de fin vencida, gasto sobre el presupuesto o varias tareas vencidas. Atención: alguna tarea vencida, un riesgo alto, gasto
-                  cerca del presupuesto o CPI/SPI bajos. Cada proyecto fija sus umbrales.
+                  cerca del presupuesto o CPI/SPI bajos (en rojo los índices bajo el umbral). Cada proyecto fija sus umbrales. Los proyectos en pausa van al
+                  final, sin semáforo.
                 </p>
               </Section>
 

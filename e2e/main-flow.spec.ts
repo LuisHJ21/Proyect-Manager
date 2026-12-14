@@ -52,7 +52,7 @@ test('flujo principal', async ({ browser }) => {
   await pm.getByLabel('Correo').fill('paula@x.com');
   await pm.getByLabel('Contraseña').fill(FIRST_PASSWORD);
   await pm.getByRole('button', { name: 'Crear cuenta' }).click();
-  await expect(pm.getByRole('heading', { name: /Paula/ })).toBeVisible();
+  await expect(pm.getByRole('heading', { name: 'Panel general' })).toBeVisible();
   await expect(pm.getByText(/Crea tu primer proyecto/)).toBeVisible();
   // El Project Manager también ejecuta tareas: tiene su página Mis tareas.
   await expect(pm.getByRole('link', { name: 'Mis tareas, 0 abiertas' })).toBeVisible();

@@ -38,7 +38,12 @@ describe('panel general', () => {
   it('es el inicio del PM y muestra indicadores, salud, carga, atención e hitos', async () => {
     mockApi(routes(dashboard));
     renderApp('/');
-    expect(await screen.findByRole('heading', { name: /Paula/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Panel general' })).toBeInTheDocument();
+    expect(screen.getByText(/^Buen.*, Paula · /)).toBeInTheDocument();
+    const attentionHeading = await screen.findByRole('heading', { name: 'Requiere atención' });
+    const healthHeading = screen.getByRole('heading', { name: 'Salud de los proyectos' });
+    // En pantallas estrechas lo accionable va primero: también en el orden del documento.
+    expect(attentionHeading.compareDocumentPosition(healthHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const main = within(screen.getByRole('main'));
     expect(await main.findByTestId('kpi-activeProjects')).toHaveTextContent('4');
     expect(main.getByTestId('kpi-activeProjects')).toHaveTextContent('1 en riesgo · 2 en atención');

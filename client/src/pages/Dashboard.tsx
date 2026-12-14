@@ -7,7 +7,7 @@ import { api, errorMessage, isBlockingError } from '../api/client';
 import type { Dashboard } from '../api/types';
 import { useAuth } from '../auth/AuthProvider';
 import { ErrorState } from '../components/ErrorState';
-import { Avatar, AvatarStack, EmptyState, HealthBadge, ProgressBar, Skeleton } from '../components/ui';
+import { Avatar, AvatarStack, EmptyState, HealthBadge, PageHeader, ProgressBar, Skeleton } from '../components/ui';
 import { projectColor, shortDate } from '../lib/display';
 import { greeting, longDate } from '../lib/greeting';
 import { formatHours } from '../components/tasks/TimeEntries';
@@ -159,12 +159,7 @@ export function DashboardPage() {
   const now = new Date();
   const today = localToday(now);
 
-  const header = (
-    <div className="mb-7">
-      <p className="mb-1 text-ink-soft">{longDate(now)}</p>
-      <h1 className="text-3xl font-semibold tracking-tight text-ink">{greeting(now, user?.name ?? '')}</h1>
-    </div>
-  );
+  const header = <PageHeader title="Panel general" description={`${greeting(now, user?.name ?? '')} · ${longDate(now)}`} />;
 
   if (dashboard.isPending) {
     return (
@@ -230,118 +225,120 @@ export function DashboardPage() {
           />
         </div>
 
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className="flex min-w-0 flex-col gap-6">
-            <Section title="Salud de los proyectos" action={<Link to="/proyectos" className="font-semibold text-link hover:underline">Ver todos</Link>}>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[40rem] border-collapse text-left">
-                  <thead>
-                    <tr className="text-xs font-semibold tracking-wide text-ink-soft uppercase">
-                      <th className="px-5 py-3 font-semibold">Proyecto</th>
-                      <th className="px-3 py-3 font-semibold">Equipo</th>
-                      <th className="px-3 py-3 font-semibold">Avance</th>
-                      <th className="px-3 py-3 font-semibold">Salud</th>
-                      <th className="px-5 py-3 font-semibold">Fin</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {projects.map((project) => (
-                      <tr key={project.id} className="border-t border-line">
-                        <td className="px-5 py-3">
-                          <Link to={`/proyectos/${project.id}/resumen`} className="flex items-center gap-2.5 font-semibold text-ink hover:underline">
-                            <span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ backgroundColor: projectColor(project.id) }} aria-hidden="true" />
-                            {project.name}
-                          </Link>
-                        </td>
-                        <td className="px-3 py-3">
-                          <AvatarStack people={project.team} />
-                        </td>
-                        <td className="px-3 py-3">
-                          <div className="flex items-center gap-2.5">
-                            <div className="w-28">
-                              <ProgressBar value={project.progress} label={`Avance de ${project.name}`} color={projectColor(project.id)} />
-                            </div>
-                            <span className="text-[13px] text-ink-nav">{project.progress} %</span>
-                          </div>
-                        </td>
-                        <td className="px-3 py-3">{project.health && <HealthBadge health={project.health} />}</td>
-                        <td className="px-5 py-3 whitespace-nowrap text-ink-nav">{shortDate(project.endDate)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Section>
-
-            <Section title="Carga del equipo" action={<Link to="/carga-equipo" className="text-sm font-semibold text-link hover:underline">Ver tareas y filtros</Link>}>
-              {workload.length === 0 && !unassigned?.openTasks ? (
-                <p className="px-5 py-4 text-sm text-ink-soft">Ningún colaborador tiene tareas abiertas</p>
-              ) : (
-                <ul className="divide-y divide-line">
-                  {workload.map((person) => (
-                    <li key={person.userId} className="grid items-center gap-x-4 gap-y-2 px-5 py-3 text-[13px] sm:grid-cols-[11rem_1fr_11rem]">
-                      <span className="flex min-w-0 items-center gap-2 text-ink">
-                        <Avatar name={person.name} />
-                        <span className="truncate">{person.name}</span>
-                      </span>
-                      <ProgressBar value={Math.round((person.openTasks / maxLoad) * 100)} label={`Carga de ${person.name}`} />
-                      <span className="text-ink-nav">
-                        {plural(person.openTasks, 'abierta', 'abiertas')}
-                        {person.overdueTasks > 0 && <span className="font-semibold text-risk-fg"> · {plural(person.overdueTasks, 'vencida', 'vencidas')}</span>}
-                      </span>
-                      {person.weeks && person.weeks.length > 0 && (
-                        <ul aria-label={`Carga semanal de ${person.name}`} className="grid grid-cols-2 gap-2 sm:col-span-3 sm:grid-cols-4">
-                          {person.weeks.map((week) => (
-                            <li key={week.start} className={`rounded-md px-2 py-1 text-xs ${week.overloaded ? 'bg-risk-bg text-risk-fg' : 'bg-raised text-ink-nav'}`}>
-                              <span className="block text-ink-soft">Semana del {shortDate(week.start)}</span>
-                              <span className="font-medium">{`${formatHours(week.assignedHours)} / ${formatHours(week.capacityHours)}`}</span>
-                              {week.overloaded && <span className="block font-semibold">Sobrecargada</span>}
-                              {week.byProject?.map((p) => (
-                                <span key={p.projectId} className="block truncate text-ink-soft">{`${p.name} ${formatHours(p.hours)}`}</span>
-                              ))}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </li>
-                  ))}
-                  {unassigned && unassigned.openTasks > 0 && (
-                    <li data-testid="workload-unassigned" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 text-[13px]">
-                      <span className="font-semibold text-warn-fg">Sin responsable</span>
-                      <span className="text-ink-nav">
-                        {plural(unassigned.openTasks, 'abierta', 'abiertas')}
-                        {unassigned.overdueTasks > 0 && <span className="font-semibold text-risk-fg"> · {plural(unassigned.overdueTasks, 'vencida', 'vencidas')}</span>}
-                      </span>
-                    </li>
-                  )}
-                </ul>
-              )}
-            </Section>
-          </div>
-
-          <div className="flex min-w-0 flex-col gap-6">
-            <Section title="Requiere atención">
-              <AttentionList items={attention} more={attentionMore} today={today} />
-            </Section>
-            <Section title="Próximos hitos">
-              {upcomingMilestones.length === 0 ? (
-                <p className="px-5 py-4 text-sm text-ink-soft">Sin hitos en los próximos 14 días</p>
-              ) : (
-                <ul className="divide-y divide-line">
-                  {upcomingMilestones.map((milestone) => (
-                    <li key={milestone.id} className="flex gap-2.5 px-5 py-3">
-                      <Flag size={16} className="mt-0.5 shrink-0 text-link" aria-hidden="true" />
-                      <span className="min-w-0">
-                        <span className="block font-medium text-ink">{milestone.name}</span>
-                        <span className="block text-xs text-ink-soft">
-                          {shortDate(milestone.dueDate)} · {milestone.projectName}
+        <div className="@container">
+          <div className="grid items-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_20rem]">
+            <div className="flex min-w-0 flex-col gap-6 @4xl:order-last">
+              <Section title="Requiere atención">
+                <AttentionList items={attention} more={attentionMore} today={today} />
+              </Section>
+              <Section title="Próximos hitos">
+                {upcomingMilestones.length === 0 ? (
+                  <p className="px-5 py-4 text-sm text-ink-soft">Sin hitos en los próximos 14 días</p>
+                ) : (
+                  <ul className="divide-y divide-line">
+                    {upcomingMilestones.map((milestone) => (
+                      <li key={milestone.id} className="flex gap-2.5 px-5 py-3">
+                        <Flag size={16} className="mt-0.5 shrink-0 text-link" aria-hidden="true" />
+                        <span className="min-w-0">
+                          <span className="block font-medium text-ink">{milestone.name}</span>
+                          <span className="block text-xs text-ink-soft">
+                            {shortDate(milestone.dueDate)} · {milestone.projectName}
+                          </span>
                         </span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Section>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Section>
+            </div>
+            <div className="flex min-w-0 flex-col gap-6">
+              <Section title="Salud de los proyectos" action={<Link to="/proyectos" className="font-semibold text-link hover:underline">Ver todos</Link>}>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[40rem] border-collapse text-left">
+                    <thead>
+                      <tr className="text-xs font-semibold tracking-wide text-ink-soft uppercase">
+                        <th className="px-5 py-3 font-semibold">Proyecto</th>
+                        <th className="px-3 py-3 font-semibold">Equipo</th>
+                        <th className="px-3 py-3 font-semibold">Avance</th>
+                        <th className="px-3 py-3 font-semibold">Salud</th>
+                        <th className="px-5 py-3 font-semibold">Fin</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {projects.map((project) => (
+                        <tr key={project.id} className="border-t border-line">
+                          <td className="px-5 py-3">
+                            <Link to={`/proyectos/${project.id}/resumen`} className="flex items-center gap-2.5 font-semibold text-ink hover:underline">
+                              <span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ backgroundColor: projectColor(project.id) }} aria-hidden="true" />
+                              {project.name}
+                            </Link>
+                          </td>
+                          <td className="px-3 py-3">
+                            <AvatarStack people={project.team} />
+                          </td>
+                          <td className="px-3 py-3">
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-28">
+                                <ProgressBar value={project.progress} label={`Avance de ${project.name}`} color={projectColor(project.id)} />
+                              </div>
+                              <span className="text-[13px] text-ink-nav">{project.progress} %</span>
+                            </div>
+                          </td>
+                          <td className="px-3 py-3">{project.health && <HealthBadge health={project.health} />}</td>
+                          <td className="px-5 py-3 whitespace-nowrap text-ink-nav">{shortDate(project.endDate)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Section>
+
+              <Section title="Carga del equipo" action={<Link to="/carga-equipo" className="text-sm font-semibold text-link hover:underline">Ver tareas y filtros</Link>}>
+                {workload.length === 0 && !unassigned?.openTasks ? (
+                  <p className="px-5 py-4 text-sm text-ink-soft">Ningún colaborador tiene tareas abiertas</p>
+                ) : (
+                  <ul className="divide-y divide-line">
+                    {workload.map((person) => (
+                      <li key={person.userId} className="grid items-center gap-x-4 gap-y-2 px-5 py-3 text-[13px] sm:grid-cols-[11rem_1fr_11rem]">
+                        <span className="flex min-w-0 items-center gap-2 text-ink">
+                          <Avatar name={person.name} />
+                          <span className="truncate">{person.name}</span>
+                        </span>
+                        <ProgressBar value={Math.round((person.openTasks / maxLoad) * 100)} label={`Carga de ${person.name}`} />
+                        <span className="text-ink-nav">
+                          {plural(person.openTasks, 'abierta', 'abiertas')}
+                          {person.overdueTasks > 0 && <span className="font-semibold text-risk-fg"> · {plural(person.overdueTasks, 'vencida', 'vencidas')}</span>}
+                        </span>
+                        {person.weeks && person.weeks.length > 0 && (
+                          <ul aria-label={`Carga semanal de ${person.name}`} className="grid grid-cols-2 gap-2 sm:col-span-3 sm:grid-cols-4">
+                            {person.weeks.map((week) => (
+                              <li key={week.start} className={`rounded-md px-2 py-1 text-xs ${week.overloaded ? 'bg-risk-bg text-risk-fg' : 'bg-raised text-ink-nav'}`}>
+                                <span className="block text-ink-soft">Semana del {shortDate(week.start)}</span>
+                                <span className="font-medium">{`${formatHours(week.assignedHours)} / ${formatHours(week.capacityHours)}`}</span>
+                                {week.overloaded && <span className="block font-semibold">Sobrecargada</span>}
+                                {week.byProject?.map((p) => (
+                                  <span key={p.projectId} className="block truncate text-ink-soft">{`${p.name} ${formatHours(p.hours)}`}</span>
+                                ))}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    ))}
+                    {unassigned && unassigned.openTasks > 0 && (
+                      <li data-testid="workload-unassigned" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 text-[13px]">
+                        <span className="font-semibold text-warn-fg">Sin responsable</span>
+                        <span className="text-ink-nav">
+                          {plural(unassigned.openTasks, 'abierta', 'abiertas')}
+                          {unassigned.overdueTasks > 0 && <span className="font-semibold text-risk-fg"> · {plural(unassigned.overdueTasks, 'vencida', 'vencidas')}</span>}
+                        </span>
+                      </li>
+                    )}
+                  </ul>
+                )}
+              </Section>
+            </div>
+
           </div>
         </div>
       </div>

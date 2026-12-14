@@ -76,7 +76,7 @@ Los datos sensibles (costos, presupuesto, riesgos, interesados) solo llegan al P
 
 ## Brand Commitments
 
-- Nombre: «Gestor de proyectos».
+- Nombre: la interfaz muestra la marca «JL. | PMCORE»; el título de la pestaña del navegador es «Gestor de proyectos».
 - Toda la interfaz y la documentación están en español, con mensajes claros y sin jerga técnica fuera de los términos de PMBOK.
 
 ## Evidence on Hand

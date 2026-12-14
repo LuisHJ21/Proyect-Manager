@@ -17,6 +17,22 @@ const NOTE_CLASS: Record<NoteTone, string> = { soft: 'text-ink-soft', risk: 'tex
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
+const MORE_LABEL: Record<Dashboard['attention'][number]['kind'], [string, string]> = {
+  task: ['tarea vencida', 'tareas vencidas'],
+  incident: ['incidente urgente', 'incidentes urgentes'],
+  deliverable: ['entregable vencido', 'entregables vencidos'],
+  change: ['cambio sin aplicar', 'cambios sin aplicar'],
+  report: ['informe pendiente', 'informes pendientes'],
+  risk: ['riesgo alto', 'riesgos altos'],
+};
+
+/** «Además: 5 tareas vencidas y 1 riesgo alto.» */
+function moreText(more: NonNullable<Dashboard['attentionMore']>): string {
+  const parts = more.map(({ kind, count }) => plural(count, ...MORE_LABEL[kind]));
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} y ${parts.at(-1)}` : parts[0];
+  return `Además: ${list}.`;
+}
+
 function Kpi({ id, label, value, note, tone }: { id: string; label: string; value: number; note: string; tone: NoteTone }) {
   return (
     <div data-testid={`kpi-${id}`} className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-5">
@@ -39,97 +55,101 @@ function Section({ title, action, children }: { title: string; action?: ReactNod
   );
 }
 
-function AttentionList({ items, today }: { items: Dashboard['attention']; today: string }) {
+function AttentionList({ items, more = [], today }: { items: Dashboard['attention']; more?: Dashboard['attentionMore']; today: string }) {
   if (items.length === 0) return <p className="px-5 py-4 text-sm text-ink-soft">Nada requiere atención</p>;
   return (
-    <ul className="divide-y divide-line">
-      {items.map((item) => {
-        const isTask = item.kind === 'task';
-        const days = isTask ? diffDays(item.dueDate!, today) : 0;
-        if (item.kind === 'deliverable') {
-          return (
-            <li key={`deliverable-${item.id}`}>
-              <Link to={`/proyectos/${item.projectId}/entregables`} className="flex gap-2.5 px-5 py-3 transition-colors duration-150 hover:bg-raised">
-                <PackageCheck size={16} className="mt-0.5 shrink-0 text-risk-fg" aria-hidden="true" />
-                <span className="min-w-0">
-                  <span className="block font-medium text-ink">
-                    ENT-{item.number} · {item.title} está vencido
+    <>
+      <ul className="divide-y divide-line">
+        {items.map((item) => {
+          const isTask = item.kind === 'task';
+          const days = isTask ? diffDays(item.dueDate!, today) : 0;
+          if (item.kind === 'deliverable') {
+            return (
+              <li key={`deliverable-${item.id}`}>
+                <Link to={`/proyectos/${item.projectId}/entregables`} className="flex gap-2.5 px-5 py-3 transition-colors duration-150 hover:bg-raised">
+                  <PackageCheck size={16} className="mt-0.5 shrink-0 text-risk-fg" aria-hidden="true" />
+                  <span className="min-w-0">
+                    <span className="block font-medium text-ink">
+                      ENT-{item.number} · {item.title} está vencido
+                    </span>
+                    <span className="block text-xs text-ink-soft">
+                      Comprometido para el {shortDate(item.dueDate)} · {item.projectName}
+                    </span>
                   </span>
-                  <span className="block text-xs text-ink-soft">
-                    Comprometido para el {shortDate(item.dueDate)} · {item.projectName}
+                </Link>
+              </li>
+            );
+          }
+          if (item.kind === 'report') {
+            return (
+              <li key={`report-${item.id}`}>
+                <Link to={`/proyectos/${item.projectId}/informes`} className="flex gap-2.5 px-5 py-3 transition-colors duration-150 hover:bg-raised">
+                  <FileText size={16} className="mt-0.5 shrink-0 text-warn-fg" aria-hidden="true" />
+                  <span className="min-w-0">
+                    <span className="block font-medium text-ink">{item.title}</span>
+                    <span className="block text-xs text-ink-soft">{item.projectName}</span>
                   </span>
-                </span>
-              </Link>
-            </li>
-          );
-        }
-        if (item.kind === 'report') {
+                </Link>
+              </li>
+            );
+          }
+          if (item.kind === 'change') {
+            return (
+              <li key={`change-${item.id}`}>
+                <Link to={`/proyectos/${item.projectId}/cambios`} className="flex gap-2.5 px-5 py-3 transition-colors duration-150 hover:bg-raised">
+                  <GitPullRequestArrow size={16} className="mt-0.5 shrink-0 text-warn-fg" aria-hidden="true" />
+                  <span className="min-w-0">
+                    <span className="block font-medium text-ink">
+                      CR-{item.number} · {item.title}
+                    </span>
+                    <span className="block text-xs text-ink-soft">Aprobado sin aplicar · {item.projectName}</span>
+                  </span>
+                </Link>
+              </li>
+            );
+          }
+          if (item.kind === 'incident') {
+            return (
+              <li key={`incident-${item.id}`}>
+                <Link to={`/proyectos/${item.projectId}/incidentes`} className="flex gap-2.5 px-5 py-3 transition-colors duration-150 hover:bg-raised">
+                  <Siren size={16} className="mt-0.5 shrink-0 text-risk-fg" aria-hidden="true" />
+                  <span className="min-w-0">
+                    <span className="block font-medium text-ink">
+                      INC-{item.number} · {item.title}
+                    </span>
+                    <span className="block text-xs text-ink-soft">
+                      {item.overdue ? 'Vencido' : 'Prioridad alta'} · {item.projectName}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            );
+          }
           return (
-            <li key={`report-${item.id}`}>
-              <Link to={`/proyectos/${item.projectId}/informes`} className="flex gap-2.5 px-5 py-3 transition-colors duration-150 hover:bg-raised">
-                <FileText size={16} className="mt-0.5 shrink-0 text-warn-fg" aria-hidden="true" />
+            <li key={`${item.kind}-${item.id}`}>
+              <Link
+                to={isTask ? `/proyectos/${item.projectId}/tareas/${item.id}` : `/proyectos/${item.projectId}/riesgos`}
+                className="flex gap-2.5 px-5 py-3 transition-colors duration-150 hover:bg-raised"
+              >
+                {isTask ? (
+                  <Clock size={16} className="mt-0.5 shrink-0 text-risk-fg" aria-hidden="true" />
+                ) : (
+                  <CircleAlert size={16} className="mt-0.5 shrink-0 text-warn-fg" aria-hidden="true" />
+                )}
                 <span className="min-w-0">
                   <span className="block font-medium text-ink">{item.title}</span>
-                  <span className="block text-xs text-ink-soft">{item.projectName}</span>
-                </span>
-              </Link>
-            </li>
-          );
-        }
-        if (item.kind === 'change') {
-          return (
-            <li key={`change-${item.id}`}>
-              <Link to={`/proyectos/${item.projectId}/cambios`} className="flex gap-2.5 px-5 py-3 transition-colors duration-150 hover:bg-raised">
-                <GitPullRequestArrow size={16} className="mt-0.5 shrink-0 text-warn-fg" aria-hidden="true" />
-                <span className="min-w-0">
-                  <span className="block font-medium text-ink">
-                    CR-{item.number} · {item.title}
-                  </span>
-                  <span className="block text-xs text-ink-soft">Aprobado sin aplicar · {item.projectName}</span>
-                </span>
-              </Link>
-            </li>
-          );
-        }
-        if (item.kind === 'incident') {
-          return (
-            <li key={`incident-${item.id}`}>
-              <Link to={`/proyectos/${item.projectId}/incidentes`} className="flex gap-2.5 px-5 py-3 transition-colors duration-150 hover:bg-raised">
-                <Siren size={16} className="mt-0.5 shrink-0 text-risk-fg" aria-hidden="true" />
-                <span className="min-w-0">
-                  <span className="block font-medium text-ink">
-                    INC-{item.number} · {item.title}
-                  </span>
                   <span className="block text-xs text-ink-soft">
-                    {item.overdue ? 'Vencido' : 'Prioridad alta'} · {item.projectName}
+                    {isTask ? `Venció hace ${plural(days, 'día', 'días')}` : `Riesgo alto, puntaje ${item.score}`} · {item.projectName}
+                    {isTask && item.unassigned && <span className="font-semibold text-warn-fg"> · sin responsable</span>}
                   </span>
                 </span>
               </Link>
             </li>
           );
-        }
-        return (
-          <li key={`${item.kind}-${item.id}`}>
-            <Link
-              to={isTask ? `/proyectos/${item.projectId}/tareas/${item.id}` : `/proyectos/${item.projectId}/riesgos`}
-              className="flex gap-2.5 px-5 py-3 transition-colors duration-150 hover:bg-raised"
-            >
-              {isTask ? (
-                <Clock size={16} className="mt-0.5 shrink-0 text-risk-fg" aria-hidden="true" />
-              ) : (
-                <CircleAlert size={16} className="mt-0.5 shrink-0 text-warn-fg" aria-hidden="true" />
-              )}
-              <span className="min-w-0">
-                <span className="block font-medium text-ink">{item.title}</span>
-                <span className="block text-xs text-ink-soft">
-                  {isTask ? `Venció hace ${plural(days, 'día', 'días')}` : `Riesgo alto, puntaje ${item.score}`} · {item.projectName}
-                </span>
-              </span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+        })}
+      </ul>
+      {more.length > 0 && <p className="border-t border-line px-5 py-3 text-xs text-ink-soft">{moreText(more)}</p>}
+    </>
   );
 }
 
@@ -168,7 +188,7 @@ export function DashboardPage() {
     );
   }
 
-  const { totals, projects, attention, workload, upcomingMilestones } = dashboard.data!;
+  const { totals, projects, attention, attentionMore, unassigned, workload, upcomingMilestones } = dashboard.data!;
 
   if (totals.activeProjects === 0) {
     return (
@@ -248,7 +268,7 @@ export function DashboardPage() {
             </Section>
 
             <Section title="Carga del equipo" action={<Link to="/carga-equipo" className="text-sm font-semibold text-link hover:underline">Ver tareas y filtros</Link>}>
-              {workload.length === 0 ? (
+              {workload.length === 0 && !unassigned?.openTasks ? (
                 <p className="px-5 py-4 text-sm text-ink-soft">Ningún colaborador tiene tareas abiertas</p>
               ) : (
                 <ul className="divide-y divide-line">
@@ -279,6 +299,15 @@ export function DashboardPage() {
                       )}
                     </li>
                   ))}
+                  {unassigned && unassigned.openTasks > 0 && (
+                    <li data-testid="workload-unassigned" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 text-[13px]">
+                      <span className="font-semibold text-warn-fg">Sin responsable</span>
+                      <span className="text-ink-nav">
+                        {plural(unassigned.openTasks, 'abierta', 'abiertas')}
+                        {unassigned.overdueTasks > 0 && <span className="font-semibold text-risk-fg"> · {plural(unassigned.overdueTasks, 'vencida', 'vencidas')}</span>}
+                      </span>
+                    </li>
+                  )}
                 </ul>
               )}
             </Section>
@@ -286,7 +315,7 @@ export function DashboardPage() {
 
           <div className="flex min-w-0 flex-col gap-6">
             <Section title="Requiere atención">
-              <AttentionList items={attention} today={today} />
+              <AttentionList items={attention} more={attentionMore} today={today} />
             </Section>
             <Section title="Próximos hitos">
               {upcomingMilestones.length === 0 ? (

@@ -77,11 +77,12 @@ export function buildDashboard(input: DashboardInput, today: string) {
     .filter((d) => isDeliverableOverdue(d, today))
     .sort((a, b) => compareDates(a.dueDate, b.dueDate) || a.number - b.number);
 
-  const attention = [
-    ...[...overdue]
+  const unassignedTask = (t: DashboardInput['tasks'][number]) => !t.assignees.some((a) => a.active);
+  const groups = [
+    [...overdue]
       .sort((a, b) => compareDates(a.dueDate, b.dueDate))
-      .map((t) => ({ kind: 'task' as const, id: t.id, title: t.title, projectId: t.projectId, projectName: projectName(t.projectId), dueDate: t.dueDate })),
-    ...urgentIncidents.map((i) => ({
+      .map((t) => ({ kind: 'task' as const, id: t.id, title: t.title, projectId: t.projectId, projectName: projectName(t.projectId), dueDate: t.dueDate, unassigned: unassignedTask(t) })),
+    urgentIncidents.map((i) => ({
       kind: 'incident' as const,
       id: i.id,
       number: i.number,
@@ -92,7 +93,7 @@ export function buildDashboard(input: DashboardInput, today: string) {
       dueDate: i.dueDate,
       overdue: i.overdue,
     })),
-    ...overdueDeliverables.map((d) => ({
+    overdueDeliverables.map((d) => ({
       kind: 'deliverable' as const,
       id: d.id,
       number: d.number,
@@ -101,16 +102,29 @@ export function buildDashboard(input: DashboardInput, today: string) {
       projectName: projectName(d.projectId),
       dueDate: d.dueDate,
     })),
-    ...inScope(input.changes ?? [])
+    inScope(input.changes ?? [])
       .sort((a, b) => a.number - b.number)
       .map((cr) => ({ kind: 'change' as const, id: cr.id, number: cr.number, title: cr.title, projectId: cr.projectId, projectName: projectName(cr.projectId) })),
-    ...input.projects
+    input.projects
       .filter((p) => p.reportDue)
       .map((p) => ({ kind: 'report' as const, id: p.id, title: 'Toca emitir el informe de estado', projectId: p.id, projectName: p.name })),
-    ...[...highRisks]
+    [...highRisks]
       .sort((a, b) => b.probability * b.impact - a.probability * a.impact)
       .map((r) => ({ kind: 'risk' as const, id: r.id, title: toPlainText(r.description), projectId: r.projectId, projectName: projectName(r.projectId), score: r.probability * r.impact })),
-  ].slice(0, MAX_ATTENTION_ITEMS);
+  ];
+  // Los lugares se reparten por turnos entre los tipos con elementos: ninguno desaparece por el volumen de otro.
+  const quota = groups.map(() => 0);
+  for (let used = 0; used < MAX_ATTENTION_ITEMS && groups.some((g, i) => g.length > quota[i]!); ) {
+    groups.forEach((g, i) => {
+      if (used < MAX_ATTENTION_ITEMS && g.length > quota[i]!) {
+        quota[i]! += 1;
+        used += 1;
+      }
+    });
+  }
+  type AttentionItem = (typeof groups)[number][number];
+  const attention = groups.flatMap((g, i): AttentionItem[] => g.slice(0, quota[i]));
+  const attentionMore = groups.flatMap((g, i) => (g.length > quota[i]! ? [{ kind: g[0]!.kind, count: g.length - quota[i]! }] : []));
 
   // Semana actual y las 3 siguientes: horas asignadas frente a capacidad, desglosadas por proyecto.
   // Un proyecto en pausa no suma horas ni capacidad (etapa 8).
@@ -155,6 +169,7 @@ export function buildDashboard(input: DashboardInput, today: string) {
     }
   }
 
+  const unassignedOpen = workTasks.filter((t) => t.status !== 'DONE' && unassignedTask(t));
   const horizon = addDays(today, UPCOMING_MILESTONE_DAYS);
 
   return {
@@ -180,6 +195,8 @@ export function buildDashboard(input: DashboardInput, today: string) {
         team: project.team,
       })),
     attention,
+    attentionMore,
+    unassigned: { openTasks: unassignedOpen.length, overdueTasks: unassignedOpen.filter((t) => isOverdue(t, today)).length },
     workload: [...load.values()].map((entry) => ({ ...entry, weeks: weeksOf(entry.userId) })).sort((a, b) => b.openTasks - a.openTasks || a.name.localeCompare(b.name)),
     upcomingMilestones: inScope(input.milestones)
       .filter((m) => m.status === 'PENDING' && m.dueDate >= today && m.dueDate <= horizon)

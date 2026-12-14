@@ -100,13 +100,17 @@ export type Dashboard = {
   totals: { activeProjects: number; atRiskProjects: number; overdueTasks: number; overdueProjects: number; highRisks: number; overBudgetProjects: number };
   projects: { id: string; name: string; progress: number; endDate: string | null; health: Health | null; team: PersonRef[] }[];
   attention: (
-    | { kind: 'task'; id: string; title: string; projectId: string; projectName: string; dueDate: string; score?: undefined }
+    | { kind: 'task'; id: string; title: string; projectId: string; projectName: string; dueDate: string; unassigned?: boolean; score?: undefined }
     | { kind: 'risk'; id: string; title: string; projectId: string; projectName: string; score: number; dueDate?: undefined }
     | { kind: 'incident'; id: string; number: number; title: string; projectId: string; projectName: string; priority: Priority; dueDate: string | null; overdue: boolean; score?: undefined }
     | { kind: 'deliverable'; id: string; number: number; title: string; projectId: string; projectName: string; dueDate: string; score?: undefined }
     | { kind: 'change'; id: string; number: number; title: string; projectId: string; projectName: string; dueDate?: undefined; score?: undefined }
     | { kind: 'report'; id: string; title: string; projectId: string; projectName: string; number?: undefined; dueDate?: undefined; score?: undefined }
   )[];
+  /** Elementos de atención que no cupieron, por tipo. */
+  attentionMore?: { kind: Dashboard['attention'][number]['kind']; count: number }[];
+  /** Tareas abiertas sin ningún responsable activo. */
+  unassigned?: { openTasks: number; overdueTasks: number };
   workload: { userId: string; name: string; openTasks: number; overdueTasks: number; weeks?: WorkloadWeek[] }[];
   upcomingMilestones: { id: string; name: string; dueDate: string; projectId: string; projectName: string }[];
 };

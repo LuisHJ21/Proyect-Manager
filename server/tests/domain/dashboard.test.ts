@@ -135,6 +135,37 @@ describe('buildDashboard', () => {
     );
     expect(result.totals).toEqual({ activeProjects: 3, atRiskProjects: 1, overdueTasks: 3, overdueProjects: 2, highRisks: 0, overBudgetProjects: 1 });
   });
+
+  it('attention: con muchas tareas vencidas, cada tipo conserva su lugar y se informa lo que no cabe', () => {
+    const tasks = Array.from({ length: 10 }, (_, i) => task(`t${i}`, 'a', { dueDate: `2026-10-${String(10 + i)}` }));
+    const risks = [risk('r1', 'a', 5, 5), risk('r2', 'a', 4, 5)];
+    const changes = [{ id: 'cr', number: 1, title: 'Cambio', projectId: 'a' }];
+    const result = buildDashboard({ ...empty, projects: [project('a')], tasks, risks, changes }, TODAY);
+    expect(result.attention).toHaveLength(8);
+    expect(result.attention.map((a) => a.kind)).toEqual(['task', 'task', 'task', 'task', 'task', 'change', 'risk', 'risk']);
+    expect(result.attention[0]).toMatchObject({ id: 't0' });
+    expect(result.attentionMore).toEqual([{ kind: 'task', count: 5 }]);
+  });
+
+  it('attention: sin recorte no hay nada pendiente de mostrar', () => {
+    const result = buildDashboard({ ...empty, projects: [project('a')], tasks: [task('1', 'a', { dueDate: '2026-11-01' })] }, TODAY);
+    expect(result.attentionMore).toEqual([]);
+  });
+
+  it('tareas sin responsable: se cuentan aparte y se marcan en Requiere atención', () => {
+    const ana = { id: 'ana', name: 'Ana', role: 'COLLABORATOR', active: true };
+    const off = { id: 'off', name: 'Off', role: 'COLLABORATOR', active: false };
+    const tasks = [
+      task('sola', 'a', { dueDate: '2026-11-01' }),
+      task('inactiva', 'a', { assignees: [off] }),
+      task('hecha', 'a', { status: 'DONE' }),
+      task('con', 'a', { assignees: [ana], dueDate: '2026-11-01' }),
+    ];
+    const result = buildDashboard({ ...empty, projects: [project('a')], tasks }, TODAY);
+    expect(result.unassigned).toEqual({ openTasks: 2, overdueTasks: 1 });
+    expect(result.attention.find((a) => a.id === 'sola')).toMatchObject({ unassigned: true });
+    expect(result.attention.find((a) => a.id === 'con')).toMatchObject({ unassigned: false });
+  });
 });
 
 describe('incidentes en Requiere atención', () => {

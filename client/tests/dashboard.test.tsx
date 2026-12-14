@@ -75,6 +75,27 @@ describe('panel general', () => {
     expect(screen.getByText('Ningún colaborador tiene tareas abiertas')).toBeInTheDocument();
   });
 
+  it('requiere atención avisa de lo que no cupo, por tipo', async () => {
+    mockApi(routes({ ...dashboard, attentionMore: [{ kind: 'task', count: 5 }, { kind: 'risk', count: 1 }] }));
+    renderApp('/panel');
+    expect(await screen.findByText('Además: 5 tareas vencidas y 1 riesgo alto.')).toBeInTheDocument();
+  });
+
+  it('las tareas sin responsable se señalan en atención y en la carga', async () => {
+    mockApi(
+      routes({
+        ...dashboard,
+        attention: [{ ...dashboard.attention[0], unassigned: true }],
+        workload: [],
+        unassigned: { openTasks: 2, overdueTasks: 1 },
+      }),
+    );
+    renderApp('/panel');
+    expect(await screen.findByRole('link', { name: /Permisos de obra.*sin responsable/ })).toBeInTheDocument();
+    expect(screen.getByTestId('workload-unassigned')).toHaveTextContent('Sin responsable2 abiertas · 1 vencida');
+    expect(screen.queryByText('Ningún colaborador tiene tareas abiertas')).not.toBeInTheDocument();
+  });
+
   it('el fallo inicial muestra reintento', async () => {
     mockApi(routes(apiError(500, 'internal_error', { message: 'Falló' })));
     renderApp('/panel');

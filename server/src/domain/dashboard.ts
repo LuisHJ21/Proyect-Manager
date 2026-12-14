@@ -50,9 +50,10 @@ export function buildDashboard(input: DashboardInput, today: string) {
   const expenses = inScope(input.expenses);
   const projectName = (id: string) => names.get(id) ?? '';
 
-  const summaries = projects.map((project) => ({
-    project,
-    summary: summarizeProject(
+  // Un proyecto en pausa no lleva semáforo en el panel: no cuenta como en riesgo, en atención ni sobre presupuesto (F24).
+  const summaries = projects.map((project) => {
+    const paused = project.status === 'PAUSED';
+    const summary = summarizeProject(
       project,
       tasks.filter((t) => t.projectId === project.id),
       risks.filter((r) => r.projectId === project.id),
@@ -60,8 +61,9 @@ export function buildDashboard(input: DashboardInput, today: string) {
       today,
       project.evm,
       project.thresholds,
-    ),
-  }));
+    );
+    return { project, paused, summary: paused ? { ...summary, health: null } : summary };
+  });
 
   const overdue = tasks.filter((t) => isOverdue(t, today));
   const thresholdOf = new Map(projects.map((p) => [p.id, (p.thresholds ?? DEFAULT_THRESHOLDS).highRiskScore]));
@@ -170,13 +172,14 @@ export function buildDashboard(input: DashboardInput, today: string) {
     }
   }
 
-  const overBudget = (s: (typeof summaries)[number]) => s.project.plannedBudgetCents > 0 && s.summary.spentCents > s.project.plannedBudgetCents;
+  const overBudget = (s: (typeof summaries)[number]) => !s.paused && s.project.plannedBudgetCents > 0 && s.summary.spentCents > s.project.plannedBudgetCents;
   const unassignedOpen = workTasks.filter((t) => t.status !== 'DONE' && unassignedTask(t));
   const horizon = addDays(today, UPCOMING_MILESTONE_DAYS);
 
   return {
     totals: {
-      activeProjects: projects.length,
+      activeProjects: summaries.filter((s) => !s.paused).length,
+      pausedProjects: summaries.filter((s) => s.paused).length,
       atRiskProjects: summaries.filter((s) => s.summary.health === 'AT_RISK').length,
       attentionProjects: summaries.filter((s) => s.summary.health === 'ATTENTION').length,
       overdueTasks: overdue.length,
@@ -187,15 +190,21 @@ export function buildDashboard(input: DashboardInput, today: string) {
     projects: summaries
       .sort(
         (a, b) =>
-          HEALTH_ORDER[a.summary.health!] - HEALTH_ORDER[b.summary.health!] || compareDates(a.project.endDate, b.project.endDate),
+          Number(a.paused) - Number(b.paused) ||
+          HEALTH_ORDER[a.summary.health!] - HEALTH_ORDER[b.summary.health!] ||
+          compareDates(a.project.endDate, b.project.endDate),
       )
-      .map(({ project, summary }) => ({
+      .map(({ project, summary, paused }) => ({
         id: project.id,
         name: project.name,
         progress: summary.progress,
         endDate: project.endDate,
         health: summary.health,
-        overBudget: overBudget({ project, summary }),
+        paused,
+        overBudget: overBudget({ project, summary, paused }),
+        cpi: project.evm?.cpi ?? null,
+        spi: project.evm?.spi ?? null,
+        indexMin: (project.thresholds ?? DEFAULT_THRESHOLDS).indexMin / 100,
         team: project.team,
       })),
     attention,

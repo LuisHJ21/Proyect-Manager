@@ -45,7 +45,8 @@ describe('buildDashboard', () => {
       },
       TODAY,
     );
-    expect(result.totals.activeProjects).toBe(2);
+    expect(result.totals.activeProjects).toBe(1);
+    expect(result.totals.pausedProjects).toBe(1);
     expect(result.totals.overdueTasks).toBe(1);
     expect(result.totals.highRisks).toBe(0);
     expect(result.projects.map((p) => p.id).sort()).toEqual(['a', 'c']);
@@ -133,7 +134,7 @@ describe('buildDashboard', () => {
       },
       TODAY,
     );
-    expect(result.totals).toEqual({ activeProjects: 3, atRiskProjects: 1, attentionProjects: 2, overdueTasks: 3, overdueProjects: 2, highRisks: 0, overBudgetProjects: 1 });
+    expect(result.totals).toEqual({ activeProjects: 3, pausedProjects: 0, atRiskProjects: 1, attentionProjects: 2, overdueTasks: 3, overdueProjects: 2, highRisks: 0, overBudgetProjects: 1 });
     expect(result.projects.filter((p) => p.overBudget).map((p) => p.id)).toEqual(['c']);
   });
 
@@ -305,5 +306,49 @@ describe('carga semanal por proyecto (etapa 8)', () => {
   it('sin capacidad registrada la semana no se marca como sobrecargada', () => {
     const [entry] = buildDashboard({ ...input('EXECUTING'), capacities: [] }, today).workload;
     expect(entry!.weeks![0]).toMatchObject({ assignedHours: 16, capacityHours: 0, overloaded: false });
+  });
+});
+
+describe('buildDashboard: proyectos en pausa (F24)', () => {
+  const input: DashboardInput = {
+    ...empty,
+    projects: [
+      // Pausado, vencido y sobre presupuesto: aun así no cuenta como en riesgo ni sobre presupuesto.
+      project('pausado', { status: 'PAUSED', endDate: '2026-10-01', plannedBudgetCents: 100 }),
+      project('enRiesgo', { endDate: '2026-10-01' }),
+      project('alDia'),
+    ],
+    expenses: [{ projectId: 'pausado', amountCents: 500 }],
+  };
+
+  it('van al final, sin semáforo ni marca de presupuesto', () => {
+    const result = buildDashboard(input, TODAY);
+    expect(result.projects.map((p) => p.id)).toEqual(['enRiesgo', 'alDia', 'pausado']);
+    const paused = result.projects.at(-1)!;
+    expect(paused).toMatchObject({ paused: true, health: null, overBudget: false });
+    expect(result.projects[0]).toMatchObject({ paused: false, health: 'AT_RISK' });
+  });
+
+  it('no suman a los totales de salud ni de presupuesto y se cuentan aparte', () => {
+    const { totals } = buildDashboard(input, TODAY);
+    expect(totals).toMatchObject({ activeProjects: 2, pausedProjects: 1, atRiskProjects: 1, attentionProjects: 0, overBudgetProjects: 0 });
+  });
+});
+
+describe('buildDashboard: CPI y SPI por proyecto', () => {
+  it('cada fila trae sus índices y el umbral del proyecto como fracción', () => {
+    const result = buildDashboard(
+      {
+        ...empty,
+        projects: [
+          project('a', { evm: { cpi: 0.85, spi: 1.02 }, thresholds: { overdueTasks: 3, budgetPercent: 90, indexMin: 80, highRiskScore: 15 } }),
+          project('b'),
+        ],
+      },
+      TODAY,
+    );
+    const byId = Object.fromEntries(result.projects.map((p) => [p.id, p]));
+    expect(byId.a).toMatchObject({ cpi: 0.85, spi: 1.02, indexMin: 0.8 });
+    expect(byId.b).toMatchObject({ cpi: null, spi: null, indexMin: 0.9 });
   });
 });

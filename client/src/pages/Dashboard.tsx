@@ -12,8 +12,8 @@ import { projectColor, shortDate } from '../lib/display';
 import { greeting, longDate } from '../lib/greeting';
 import { formatHours } from '../components/tasks/TimeEntries';
 
-type NoteTone = 'soft' | 'risk' | 'ok';
-const NOTE_CLASS: Record<NoteTone, string> = { soft: 'text-ink-soft', risk: 'text-risk-fg', ok: 'text-ok-fg' };
+type NoteTone = 'soft' | 'risk' | 'warn' | 'ok';
+const NOTE_CLASS: Record<NoteTone, string> = { soft: 'text-ink-soft', risk: 'text-risk-fg', warn: 'text-warn-fg', ok: 'text-ok-fg' };
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
@@ -206,7 +206,13 @@ export function DashboardPage() {
       {header}
       <div className="flex flex-col gap-6">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <Kpi id="activeProjects" label="Proyectos activos" value={totals.activeProjects} note={`${totals.atRiskProjects} en riesgo`} tone="soft" />
+          <Kpi
+            id="activeProjects"
+            label="Proyectos activos"
+            value={totals.activeProjects}
+            note={`${totals.atRiskProjects} en riesgo · ${totals.attentionProjects ?? 0} en atención`}
+            tone={totals.atRiskProjects > 0 ? 'risk' : totals.attentionProjects ? 'warn' : 'ok'}
+          />
           <Kpi
             id="overdueTasks"
             label="Tareas vencidas"

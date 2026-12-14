@@ -5,7 +5,7 @@ import { greeting } from '../src/lib/greeting';
 import { apiError, mockApi, pmUser, renderApp, signedInAs } from './helpers';
 
 const dashboard = {
-  totals: { activeProjects: 4, atRiskProjects: 1, overdueTasks: 3, overdueProjects: 2, highRisks: 2, overBudgetProjects: 0 },
+  totals: { activeProjects: 4, atRiskProjects: 1, attentionProjects: 2, overdueTasks: 3, overdueProjects: 2, highRisks: 2, overBudgetProjects: 0 },
   projects: [{ id: 'p1', name: 'Nueva sucursal', progress: 23, endDate: '2026-11-30', health: 'AT_RISK', team: [{ id: 'c', name: 'Carlos Vega' }] }],
   attention: [
     { kind: 'task', id: 't1', title: 'Permisos de obra', projectId: 'p1', projectName: 'Nueva sucursal', dueDate: '2026-11-03' },
@@ -41,7 +41,7 @@ describe('panel general', () => {
     expect(await screen.findByRole('heading', { name: /Paula/ })).toBeInTheDocument();
     const main = within(screen.getByRole('main'));
     expect(await main.findByTestId('kpi-activeProjects')).toHaveTextContent('4');
-    expect(main.getByTestId('kpi-activeProjects')).toHaveTextContent('1 en riesgo');
+    expect(main.getByTestId('kpi-activeProjects')).toHaveTextContent('1 en riesgo · 2 en atención');
     expect(main.getByTestId('kpi-overdueTasks')).toHaveTextContent('en 2 proyectos');
     expect(main.getByTestId('kpi-highRisks')).toHaveTextContent('2');
     expect(main.getByTestId('kpi-overBudgetProjects')).toHaveTextContent('todos dentro del plan');

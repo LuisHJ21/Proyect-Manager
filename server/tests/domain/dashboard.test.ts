@@ -133,7 +133,7 @@ describe('buildDashboard', () => {
       },
       TODAY,
     );
-    expect(result.totals).toEqual({ activeProjects: 3, atRiskProjects: 1, overdueTasks: 3, overdueProjects: 2, highRisks: 0, overBudgetProjects: 1 });
+    expect(result.totals).toEqual({ activeProjects: 3, atRiskProjects: 1, attentionProjects: 2, overdueTasks: 3, overdueProjects: 2, highRisks: 0, overBudgetProjects: 1 });
   });
 
   it('attention: con muchas tareas vencidas, cada tipo conserva su lugar y se informa lo que no cabe', () => {

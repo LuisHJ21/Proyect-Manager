@@ -176,6 +176,7 @@ export function buildDashboard(input: DashboardInput, today: string) {
     totals: {
       activeProjects: projects.length,
       atRiskProjects: summaries.filter((s) => s.summary.health === 'AT_RISK').length,
+      attentionProjects: summaries.filter((s) => s.summary.health === 'ATTENTION').length,
       overdueTasks: overdue.length,
       overdueProjects: new Set(overdue.map((t) => t.projectId)).size,
       highRisks: highRisks.length,

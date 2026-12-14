@@ -26,6 +26,23 @@ describe('GET /api/dashboard', () => {
     expect(body.workload).toEqual([expect.objectContaining({ userId: c.id, name: 'Carlos Vega', openTasks: 1, overdueTasks: 1 })]);
   });
 
+  it('scope=mine arma el panel solo con los proyectos de los que el usuario es miembro', async () => {
+    const pm = await ctx.makeUser({ role: 'PM' });
+    const otro = await ctx.makeUser({ role: 'PM' });
+    const mio = await ctx.makeProject({ name: 'Mío', members: [pm] });
+    const ajeno = await ctx.makeProject({ name: 'Ajeno', members: [otro] });
+    await ctx.makeTask(ajeno.id, { title: 'Vencida ajena', dueDate: '2026-11-01' });
+    const names = (body: { projects: { name: string }[] }) => body.projects.map((p) => p.name).sort();
+
+    const mine = (await ctx.as(pm).get('/api/dashboard?scope=mine')).json();
+    expect(names(mine)).toEqual(['Mío']);
+    expect(mine.totals.overdueTasks).toBe(0);
+    expect(mine.projects[0].id).toBe(mio.id);
+    // Sin scope o con otro valor, todos.
+    expect(names((await ctx.as(pm).get('/api/dashboard')).json())).toEqual(['Ajeno', 'Mío']);
+    expect(names((await ctx.as(pm).get('/api/dashboard?scope=otro')).json())).toEqual(['Ajeno', 'Mío']);
+  });
+
   it('los totales funcionan con montos sobre 2.147.483.647 centavos', async () => {
     const pm = await ctx.makeUser({ role: 'PM' });
     const p = await ctx.makeProject({ plannedBudgetCents: 5_000_000_000 });

@@ -38,7 +38,11 @@ export function dashboardRoutes(app: App) {
     const { prisma } = c.var.deps;
     requirePm(c);
     const projects = await prisma.project.findMany({
-      where: { status: { in: [...ACTIVE_PROJECT_STATUS] } },
+      where: {
+        status: { in: [...ACTIVE_PROJECT_STATUS] },
+        // «Mis proyectos» (F20): solo los proyectos de los que el usuario es miembro.
+        ...(c.req.query('scope') === 'mine' ? { members: { some: { userId: c.var.user!.id } } } : {}),
+      },
       include: { members: { include: { user: { select: { id: true, name: true } } }, orderBy: { user: { name: 'asc' } } } },
     });
     const where = { projectId: { in: projects.map((p) => p.id) } };

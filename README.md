@@ -188,16 +188,34 @@ Un colaborador también puede pedirle al Project Manager que le restablezca la c
 
 ## Respaldos
 
-- **Base de datos:** Supabase guarda copias de seguridad según el plan contratado; en el plan gratuito son limitadas. Para tener una copia propia, descarga un volcado con la cadena de `DIRECT_URL` (la imagen de Docker debe ser de la misma versión de PostgreSQL que tu proyecto de Supabase, o más nueva):
+Supabase guarda copias de seguridad según el plan contratado; en el plan gratuito son limitadas. Para tener una copia propia de la base y de los anexos, con Docker Desktop abierto:
 
-  ```bash
-  docker run --rm postgres:17 pg_dump "<DIRECT_URL>" > respaldo.sql
-  ```
+```bash
+npm run backup                  # crea respaldos/AAAA-MM-DD_HHMMSS/
+npm run backup -- D:/copias     # o en otra carpeta
+```
 
-  Guarda el archivo fuera del repositorio; contiene todos los datos.
-- **Anexos:** los archivos del bucket `anexos` se descargan desde **Storage** en el panel de Supabase.
+Toma `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y `SUPABASE_BUCKET` del `.env`. Para respaldar producción, esos valores deben ser los de producción (los mismos que tienes en Netlify). El respaldo contiene:
 
-Los respaldos propios no son automáticos: lo que no copies se pierde si se borra el proyecto de Supabase.
+- `base.sql`: volcado del esquema `public` (todas las tablas de la aplicación, sus políticas RLS y el historial de migraciones). Se hace con `pg_dump` de PostgreSQL 17 dentro de Docker.
+- `anexos/`: todos los archivos del bucket, con su nombre guardado. Los nombres originales están en la tabla `Attachment` del volcado.
+
+Guarda la carpeta fuera del repositorio (`respaldos/` está en `.gitignore`); contiene todos los datos. Los respaldos no son automáticos: lo que no copies se pierde si se borra el proyecto de Supabase.
+
+### Restaurar un respaldo
+
+Se restaura sobre un proyecto de Supabase **nuevo y vacío**; nunca sobre uno con datos.
+
+1. Crea el proyecto en Supabase y, en **Storage**, un bucket privado con el mismo nombre (`anexos`).
+2. Carga la base con la cadena de conexión en modo sesión (puerto 5432) del proyecto nuevo:
+
+   ```bash
+   docker run --rm -i postgres:17 psql "<DIRECT_URL nueva>" -v ON_ERROR_STOP=1 < respaldos/AAAA-MM-DD_HHMMSS/base.sql
+   ```
+
+   El historial de migraciones viene en el volcado, así que el próximo despliegue no repite ninguna.
+3. Sube el contenido de `anexos/` al bucket desde **Storage** en el panel de Supabase (admite subir varios archivos a la vez), sin cambiar los nombres.
+4. Cambia en Netlify `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` por los del proyecto nuevo y vuelve a desplegar.
 
 ## Limitaciones
 

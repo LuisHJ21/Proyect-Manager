@@ -6,7 +6,7 @@ Aplicación web para que un Project Manager gestione sus proyectos según PMBOK 
 
 La migración a Netlify y Supabase está terminada y fusionada en `main`. La aplicación corre en Netlify (interfaz estática y una Netlify Function), con API en Hono, PostgreSQL y Storage de Supabase, e inicio de sesión propio.
 
-La hoja de ruta es `docs/guia-implementacion-pmbok.md` (correcciones C1…C13 y funciones F1…F18). Está completa: F14 (adquisiciones) se descartó y F17 se sustituyó por la pausa por prioridad. Solo falta un script de respaldo propio (`pg_dump` más copia del bucket); el README explica el volcado manual. Cada bloque tiene su especificación en `docs/superpowers/specs/` y su plan en `docs/superpowers/plans/`.
+La hoja de ruta es `docs/guia-implementacion-pmbok.md` (correcciones C1…C13 y funciones F1…F18). Está completa: F14 (adquisiciones) se descartó y F17 se sustituyó por la pausa por prioridad. El respaldo propio es `npm run backup` (base y anexos; el README explica cómo restaurarlo). Cada bloque tiene su especificación en `docs/superpowers/specs/` y su plan en `docs/superpowers/plans/`.
 
 ## Estructura
 
@@ -26,6 +26,7 @@ npm test -w server     # solo un paquete
 npx vitest run tests/auth.test.ts   # un archivo (desde server/ o client/)
 npm run build          # compila cliente y servidor
 npm run test:e2e       # requiere npm run build antes
+npm run backup         # respaldo de la base y los anexos (Docker)
 ```
 
 Las pruebas del servidor necesitan PostgreSQL: `docker compose up -d` y la variable `TEST_DATABASE_URL` (ver `.env.example`). La integración continua (`.github/workflows/ci.yml`) corre `npm test` y `npm run build` en cada pull request y en cada push a `main`.

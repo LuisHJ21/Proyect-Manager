@@ -46,7 +46,7 @@ export function WbsGraph({ tasks }: { tasks: Task[] }) {
         {parents.length > 0 && <Button variant="secondary" onClick={() => setCollapsed(allCollapsed ? new Set() : new Set(parents.map((task) => task.id)))} aria-label={allCollapsed ? 'Expandir todas las fases' : 'Plegar todas las fases'}>{allCollapsed ? <ChevronsUpDown size={16} aria-hidden="true" /> : <ChevronsDownUp size={16} aria-hidden="true" />}<span className="hidden sm:inline">{allCollapsed ? 'Expandir todo' : 'Plegar todo'}</span></Button>}
       </div>
     </div>
-    <div className="grid grid-cols-[minmax(0,1fr)_6rem] border-b border-line bg-raised px-4 py-2 text-[11px] font-semibold tracking-wide text-ink-soft uppercase @2xl:grid-cols-[minmax(0,1fr)_7rem_7rem_7rem_8rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)_6rem] border-b border-line bg-raised px-4 py-2 text-xs font-semibold tracking-wide text-ink-soft uppercase @2xl:grid-cols-[minmax(0,1fr)_7rem_7rem_7rem_8rem]">
       <span>Tarea / fase</span><span className="hidden @2xl:block">Inicio</span><span className="hidden @2xl:block">Fin</span><span className="hidden @2xl:block">Estado</span><span className="text-right">Avance</span>
     </div>
     {visible.length === 0 ? <p className="px-4 py-8 text-center text-sm text-ink-soft">No hay tareas coincidentes.</p> : <ul>
@@ -57,7 +57,7 @@ export function WbsGraph({ tasks }: { tasks: Task[] }) {
           <div className="flex min-w-0 items-center gap-2" style={{ paddingLeft: `min(${depth * 1.25}rem, 5rem)` }}>
             {task.isSummary ? <button type="button" aria-label={`${expanded ? 'Plegar' : 'Desplegar'} ${task.title}`} aria-expanded={query ? true : expanded} onClick={() => toggle(task.id)} disabled={Boolean(query)} className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink-soft hover:bg-active hover:text-link disabled:cursor-default">{expanded || query ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}</button> : <span className="w-8 shrink-0 border-b border-line" aria-hidden="true" />}
             <span className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-xs font-semibold ${task.isSummary ? 'bg-primary text-white' : 'bg-active text-link'}`}>{task.wbsCode}</span>
-            <div className="min-w-0"><Link to={taskPath(task)} className={`block truncate hover:text-link hover:underline ${task.isSummary ? 'font-semibold text-ink' : 'text-ink-nav'}`} title={task.title}>{task.title}</Link>{task.isSummary && <span className="text-[11px] text-ink-soft">{task.childCount} {task.childCount === 1 ? 'subtarea' : 'subtareas'}</span>}</div>
+            <div className="min-w-0"><Link to={taskPath(task)} className={`block truncate hover:text-link hover:underline ${task.isSummary ? 'font-semibold text-ink' : 'text-ink-nav'}`} title={task.title}>{task.title}</Link>{task.isSummary && <span className="text-xs text-ink-soft">{task.childCount} {task.childCount === 1 ? 'subtarea' : 'subtareas'}</span>}</div>
           </div>
           <span className="hidden text-xs text-ink-soft sm:block">{shortDate(task.startDate)}</span><span className="hidden text-xs text-ink-soft sm:block">{shortDate(task.dueDate)}</span>
           <span className="hidden @2xl:block"><Badge tone={STATUS_TONE[task.status]}>{LABELS.taskStatus[task.status]}</Badge></span>

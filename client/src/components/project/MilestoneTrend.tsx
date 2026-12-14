@@ -23,11 +23,13 @@ function TrendChart({ items }: { items: MilestoneTrendItem[] }) {
   const x = (d: string) => PAD + (diffDays(x0, d) / xSpan) * (W - 2 * PAD);
   const y = (d: string) => H - PAD - (diffDays(y0, d) / ySpan) * (H - 2 * PAD);
   return (
-    <svg role="img" aria-label="Tendencia de hitos" viewBox={`0 0 ${W} ${H}`} className="w-full max-w-2xl">
+    <>
+    <div className="overflow-x-auto">
+    <svg role="img" aria-label="Tendencia de hitos" width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="block">
       <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} className="stroke-line" />
       <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} className="stroke-line" />
-      <text x={PAD} y={H - 8} className="fill-ink-soft text-[10px]">{shortDate(x0)}</text>
-      <text x={W - PAD} y={H - 8} textAnchor="end" className="fill-ink-soft text-[10px]">{shortDate(days.at(-1)!)}</text>
+      <text x={PAD} y={H - 8} className="fill-ink-soft text-xs">{shortDate(x0)}</text>
+      <text x={W - PAD} y={H - 8} textAnchor="end" className="fill-ink-soft text-xs">{shortDate(days.at(-1)!)}</text>
       {drawn.map((m, index) => {
         const color = PROJECT_COLORS[index % PROJECT_COLORS.length];
         const points = m.history.map((h) => `${x(h.date)},${y(h.forecastDate)}`).join(' ');
@@ -35,13 +37,20 @@ function TrendChart({ items }: { items: MilestoneTrendItem[] }) {
           <g key={m.id}>
             <line x1={PAD} x2={W - PAD} y1={y(m.dueDate)} y2={y(m.dueDate)} stroke={color} strokeDasharray="4 4" strokeOpacity={0.6} />
             <polyline points={points} fill="none" stroke={color} strokeWidth={2} />
-            <text x={W - PAD + 2} y={y(m.history.at(-1)!.forecastDate)} className="text-[10px]" fill={color}>
-              {m.name}
-            </text>
           </g>
         );
       })}
     </svg>
+    </div>
+    <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-nav">
+      {drawn.map((m, index) => (
+        <li key={m.id} className="flex items-center gap-1.5">
+          <span aria-hidden="true" className="inline-block h-0.5 w-4" style={{ backgroundColor: PROJECT_COLORS[index % PROJECT_COLORS.length] }} />
+          {m.name}
+        </li>
+      ))}
+    </ul>
+    </>
   );
 }
 

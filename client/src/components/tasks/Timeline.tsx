@@ -64,7 +64,7 @@ export function Timeline({ tasks, milestones, onOpen, schedule }: { tasks: Task[
           <div ref={scroller} className="max-w-full overflow-x-auto" tabIndex={0} aria-label="Cronograma desplazable horizontalmente">
           <div className="flex min-w-max">
           <div className="sticky left-0 z-10 w-48 shrink-0 border-r border-line bg-surface sm:w-[27rem]">
-            <div className="flex h-16 items-end border-b border-line bg-raised px-3 pb-2 text-[11px] font-semibold text-ink-soft uppercase"><span className="min-w-0 flex-1">Tarea</span><span className="hidden w-[5.5rem] sm:block">Inicio</span><span className="hidden w-[5.5rem] sm:block">Fin</span><span className="hidden w-[6rem] text-right sm:block">Estado</span></div>
+            <div className="flex h-16 items-end border-b border-line bg-raised px-3 pb-2 text-xs font-semibold text-ink-soft uppercase"><span className="min-w-0 flex-1">Tarea</span><span className="hidden w-[5.5rem] sm:block">Inicio</span><span className="hidden w-[5.5rem] sm:block">Fin</span><span className="hidden w-[6rem] text-right sm:block">Estado</span></div>
             <ul>
             {layout.bars.map((bar) => (
               <li key={bar.taskId} className={`flex items-center gap-1 border-b border-line px-3 text-xs ${bar.summary ? 'bg-raised font-semibold' : ''}`} style={{ height: ROW_HEIGHT }}>
@@ -79,7 +79,7 @@ export function Timeline({ tasks, milestones, onOpen, schedule }: { tasks: Task[
             </ul>
           </div>
           <div className="shrink-0" style={{ width }}>
-            <div className="h-16 border-b border-line bg-raised"><div className="flex h-8 border-b border-line">{weeks.map((week) => <div key={week.start} className="truncate border-r border-line px-2 py-2 text-xs font-semibold text-ink-nav" style={{ width: week.count * dayWidth }}>{week.label}</div>)}</div><div className="flex h-8">{days.map(({ date }) => <div key={date} className={`flex shrink-0 items-center justify-center border-r border-line text-[11px] ${date === today ? 'bg-risk-bg font-bold text-risk-fg' : 'text-ink-soft'}`} style={{ width: dayWidth }} title={shortDate(date)}>{Number(date.slice(-2))}</div>)}</div></div>
+            <div className="h-16 border-b border-line bg-raised"><div className="flex h-8 border-b border-line">{weeks.map((week) => <div key={week.start} className="truncate border-r border-line px-2 py-2 text-xs font-semibold text-ink-nav" style={{ width: week.count * dayWidth }}>{week.label}</div>)}</div><div className="flex h-8">{days.map(({ date }) => <div key={date} className={`flex shrink-0 items-center justify-center border-r border-line text-xs ${date === today ? 'bg-risk-bg font-bold text-risk-fg' : 'text-ink-soft'}`} style={{ width: dayWidth }} title={shortDate(date)}>{Number(date.slice(-2))}</div>)}</div></div>
             <svg width={width} height={height} role="img" aria-label="Barras y dependencias del cronograma" className="block">
               <defs>
                 <marker id={markerId} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
@@ -112,7 +112,7 @@ export function Timeline({ tasks, milestones, onOpen, schedule }: { tasks: Task[
                     >
                       <title>{`${task.title}: ${task.startDate} a ${task.dueDate}${scheduleOf.has(task.id) ? ` · Holgura: ${scheduleOf.get(task.id)!.totalFloat} d` : ''}`}</title>
                     </rect>
-                    {bar.width >= 100 && !bar.summary && <text x={bar.x + 9} y={bar.y + bar.height / 2 + 4} className="pointer-events-none fill-white text-[10px] font-semibold">{task.title.length > Math.floor(bar.width / 8) ? `${task.title.slice(0, Math.max(1, Math.floor(bar.width / 8) - 1))}…` : task.title}</text>}
+                    {bar.width >= 100 && !bar.summary && <text x={bar.x + 9} y={bar.y + bar.height / 2 + 4} className="pointer-events-none fill-white text-xs font-semibold">{task.title.length > Math.floor(bar.width / 8) ? `${task.title.slice(0, Math.max(1, Math.floor(bar.width / 8) - 1))}…` : task.title}</text>}
                     </g>
                   );
                 })}

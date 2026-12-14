@@ -96,21 +96,21 @@ export function SCurve({ series, today, currency }: { series: Point[]; today: st
           {ticks.map((t) => (
             <g key={t}>
               <line x1={PAD.left} x2={WIDTH - PAD.right} y1={y(t)} y2={y(t)} stroke="var(--color-line)" strokeWidth="1" />
-              <text x={PAD.left - 8} y={y(t)} textAnchor="end" dominantBaseline="middle" fontSize="11" fill="var(--color-ink-soft)">
+              <text x={PAD.left - 8} y={y(t)} textAnchor="end" dominantBaseline="middle" fontSize="12" fill="var(--color-ink-soft)">
                 {compact(t, currency)}
               </text>
             </g>
           ))}
-          <text x={PAD.left} y={HEIGHT - 8} fontSize="11" fill="var(--color-ink-soft)">
+          <text x={PAD.left} y={HEIGHT - 8} fontSize="12" fill="var(--color-ink-soft)">
             {shortDate(series[0]!.date)}
           </text>
-          <text x={WIDTH - PAD.right} y={HEIGHT - 8} textAnchor="end" fontSize="11" fill="var(--color-ink-soft)">
+          <text x={WIDTH - PAD.right} y={HEIGHT - 8} textAnchor="end" fontSize="12" fill="var(--color-ink-soft)">
             {shortDate(series.at(-1)!.date)}
           </text>
           {todayIndex >= 0 && (
             <g>
               <line x1={x(todayIndex)} x2={x(todayIndex)} y1={PAD.top} y2={PAD.top + innerH} stroke="var(--color-ink-soft)" strokeWidth="1" strokeDasharray="2 3" />
-              <text x={x(todayIndex)} y={PAD.top + 10} textAnchor="middle" fontSize="11" fill="var(--color-ink-nav)" stroke="var(--color-surface)" strokeWidth="3" paintOrder="stroke">
+              <text x={x(todayIndex)} y={PAD.top + 10} textAnchor="middle" fontSize="12" fill="var(--color-ink-nav)" stroke="var(--color-surface)" strokeWidth="3" paintOrder="stroke">
                 Hoy
               </text>
             </g>

@@ -38,7 +38,7 @@ describe('panel general', () => {
   it('es el inicio del PM y muestra indicadores, salud, carga, atención e hitos', async () => {
     mockApi(routes(dashboard));
     renderApp('/');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Panel general' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Panel' })).toBeInTheDocument();
     expect(screen.getByText(/^Buen.*, Paula · /)).toBeInTheDocument();
     const attentionHeading = await screen.findByRole('heading', { name: 'Requiere atención' });
     const healthHeading = screen.getByRole('heading', { name: 'Salud de los proyectos' });
@@ -160,6 +160,24 @@ describe('cambios por aplicar en el panel', () => {
   });
 });
 
+describe('pulido del panel', () => {
+  it('los indicadores con destino enlazan a él y los hitos al cronograma de hitos', async () => {
+    mockApi(routes(dashboard));
+    renderApp('/');
+    const main = within(await screen.findByRole('main'));
+    expect(await main.findByRole('link', { name: /Proyectos activos/ })).toHaveAttribute('href', '/proyectos');
+    expect(main.getByRole('link', { name: /Tareas vencidas/ })).toHaveAttribute('href', '/carga-equipo');
+    expect(main.getByRole('link', { name: /Diseño aprobado/ })).toHaveAttribute('href', '/proyectos/p1/hitos');
+  });
+
+  it('cada alerta dice su tipo en texto, no solo con color e icono', async () => {
+    mockApi(routes(dashboard));
+    renderApp('/');
+    expect(await screen.findByRole('link', { name: /^Tarea vencida: Permisos de obra/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Riesgo: Retraso del proveedor/ })).toBeInTheDocument();
+  });
+});
+
 describe('criterios del panel', () => {
   it('nombra los proyectos sobre presupuesto', async () => {
     mockApi(
@@ -200,8 +218,23 @@ describe('criterios del panel', () => {
 });
 
 describe('carga semanal por proyecto', () => {
+  it('muestra la semana actual y las sobrecargadas, no las demás', async () => {
+    const week = (start: string, overloaded: boolean) => ({ start, assignedHours: overloaded ? 50 : 16, capacityHours: 40, overloaded, byProject: [] });
+    mockApi(
+      routes({
+        ...dashboard,
+        workload: [{ userId: 'c', name: 'Carlos Vega', openTasks: 2, overdueTasks: 0, weeks: [week('2026-11-16', false), week('2026-11-23', false), week('2026-11-30', true)] }],
+      }),
+    );
+    renderApp('/');
+    const load = await screen.findByRole('list', { name: 'Carga semanal de Carlos Vega' });
+    const items = within(load).getAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(items[1]).toHaveTextContent('Sobrecargada');
+  });
+
   it('cada semana muestra las horas de cada proyecto', async () => {
-    const week = (start: string, byProject: object[]) => ({ start, assignedHours: 16, capacityHours: 40, overloaded: false, byProject });
+    const week = (start: string, byProject: object[], overloaded = false) => ({ start, assignedHours: 16, capacityHours: 40, overloaded, byProject });
     mockApi(
       routes({
         ...dashboard,
@@ -211,7 +244,7 @@ describe('carga semanal por proyecto', () => {
             name: 'Carlos Vega',
             openTasks: 2,
             overdueTasks: 0,
-            weeks: [week('2026-11-16', [{ projectId: 'p1', name: 'Portal', hours: 10 }, { projectId: 'p2', name: 'Obra', hours: 6 }]), week('2026-11-23', [])],
+            weeks: [week('2026-11-16', [{ projectId: 'p1', name: 'Portal', hours: 10 }, { projectId: 'p2', name: 'Obra', hours: 6 }]), week('2026-11-23', [], true)],
           },
         ],
       }),

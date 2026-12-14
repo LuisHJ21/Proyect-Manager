@@ -133,7 +133,7 @@ describe('gasto de mano de obra', () => {
 });
 
 describe('carga semanal en el panel', () => {
-  it('muestra cuatro semanas por persona y marca la sobrecargada', async () => {
+  it('muestra la semana actual, marcada si está sobrecargada, y oculta las demás sin sobrecarga', async () => {
     const weeks = [
       { start: '2026-11-16', assignedHours: 60, capacityHours: 50, overloaded: true },
       { start: '2026-11-23', assignedHours: 10, capacityHours: 50, overloaded: false },
@@ -153,9 +153,8 @@ describe('carga semanal en el panel', () => {
     });
     renderApp('/');
     const load = await screen.findByRole('list', { name: 'Carga semanal de Carlos' });
-    expect(within(load).getAllByRole('listitem')).toHaveLength(4);
+    expect(within(load).getAllByRole('listitem')).toHaveLength(1);
     expect(within(load).getAllByRole('listitem')[0]).toHaveTextContent('60 h / 50 h');
     expect(within(load).getAllByRole('listitem')[0]).toHaveTextContent('Sobrecargada');
-    expect(within(load).getAllByRole('listitem')[1]).not.toHaveTextContent('Sobrecargada');
   });
 });

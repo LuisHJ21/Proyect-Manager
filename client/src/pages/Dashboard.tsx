@@ -33,20 +33,42 @@ function moreText(more: NonNullable<Dashboard['attentionMore']>): string {
   return `Además: ${list}.`;
 }
 
-function Kpi({ id, label, value, note, tone }: { id: string; label: string; value: number; note: string; tone: NoteTone }) {
-  return (
-    <div data-testid={`kpi-${id}`} className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-line bg-surface p-4 sm:gap-2 sm:p-5">
+/** Tipo de alerta en texto para lectores de pantalla: el icono y el color no bastan. */
+const KIND_LABEL: Record<Dashboard['attention'][number]['kind'], string> = {
+  task: 'Tarea vencida',
+  incident: 'Incidente',
+  deliverable: 'Entregable',
+  change: 'Cambio',
+  report: 'Informe',
+  risk: 'Riesgo',
+};
+
+const SECTION_LINK = 'text-sm font-semibold text-link hover:underline';
+
+function Kpi({ id, label, value, note, tone, to }: { id: string; label: string; value: number; note: string; tone: NoteTone; to?: string }) {
+  const className = 'flex min-w-0 flex-col gap-1.5 rounded-xl border border-line bg-surface p-4 shadow-sm sm:gap-2 sm:p-5';
+  const body = (
+    <>
       <span className="text-ink-soft">{label}</span>
       <span className="font-display text-2xl font-semibold text-ink sm:text-3xl">{value}</span>
-      <span className={`text-[13px] ${NOTE_CLASS[tone]}`}>{note}</span>
+      <span className={`text-sm ${NOTE_CLASS[tone]}`}>{note}</span>
+    </>
+  );
+  return to ? (
+    <Link to={to} data-testid={`kpi-${id}`} className={`${className} transition-colors duration-150 hover:bg-raised`}>
+      {body}
+    </Link>
+  ) : (
+    <div data-testid={`kpi-${id}`} className={className}>
+      {body}
     </div>
   );
 }
 
 function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-xl border border-line bg-surface">
-      <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+    <section className="min-w-0 rounded-xl border border-line bg-surface shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
         <h2 className="text-lg font-semibold text-ink">{title}</h2>
         {action}
       </div>
@@ -69,6 +91,7 @@ function AttentionList({ items, more = [], today }: { items: Dashboard['attentio
                 <Link to={`/proyectos/${item.projectId}/entregables`} className="flex gap-2.5 px-5 py-3 transition-colors duration-150 hover:bg-raised">
                   <PackageCheck size={16} className="mt-0.5 shrink-0 text-risk-fg" aria-hidden="true" />
                   <span className="min-w-0">
+                    <span className="sr-only">{KIND_LABEL[item.kind]}: </span>
                     <span className="block font-medium text-ink">
                       ENT-{item.number} · {item.title} está vencido
                     </span>
@@ -86,6 +109,7 @@ function AttentionList({ items, more = [], today }: { items: Dashboard['attentio
                 <Link to={`/proyectos/${item.projectId}/informes`} className="flex gap-2.5 px-5 py-3 transition-colors duration-150 hover:bg-raised">
                   <FileText size={16} className="mt-0.5 shrink-0 text-warn-fg" aria-hidden="true" />
                   <span className="min-w-0">
+                    <span className="sr-only">{KIND_LABEL[item.kind]}: </span>
                     <span className="block font-medium text-ink">{item.title}</span>
                     <span className="block text-xs text-ink-soft">{item.projectName}</span>
                   </span>
@@ -99,6 +123,7 @@ function AttentionList({ items, more = [], today }: { items: Dashboard['attentio
                 <Link to={`/proyectos/${item.projectId}/cambios`} className="flex gap-2.5 px-5 py-3 transition-colors duration-150 hover:bg-raised">
                   <GitPullRequestArrow size={16} className="mt-0.5 shrink-0 text-warn-fg" aria-hidden="true" />
                   <span className="min-w-0">
+                    <span className="sr-only">{KIND_LABEL[item.kind]}: </span>
                     <span className="block font-medium text-ink">
                       CR-{item.number} · {item.title}
                     </span>
@@ -114,6 +139,7 @@ function AttentionList({ items, more = [], today }: { items: Dashboard['attentio
                 <Link to={`/proyectos/${item.projectId}/incidentes`} className="flex gap-2.5 px-5 py-3 transition-colors duration-150 hover:bg-raised">
                   <Siren size={16} className="mt-0.5 shrink-0 text-risk-fg" aria-hidden="true" />
                   <span className="min-w-0">
+                    <span className="sr-only">{KIND_LABEL[item.kind]}: </span>
                     <span className="block font-medium text-ink">
                       INC-{item.number} · {item.title}
                     </span>
@@ -137,6 +163,7 @@ function AttentionList({ items, more = [], today }: { items: Dashboard['attentio
                   <CircleAlert size={16} className="mt-0.5 shrink-0 text-warn-fg" aria-hidden="true" />
                 )}
                 <span className="min-w-0">
+                    <span className="sr-only">{KIND_LABEL[item.kind]}: </span>
                   <span className="block font-medium text-ink">{item.title}</span>
                   <span className="block text-xs text-ink-soft">
                     {isTask ? `Venció hace ${plural(days, 'día', 'días')}` : `Riesgo alto, puntaje ${item.score}`} · {item.projectName}
@@ -159,7 +186,7 @@ export function DashboardPage() {
   const now = new Date();
   const today = localToday(now);
 
-  const header = <PageHeader title="Panel general" description={`${greeting(now, user?.name ?? '')} · ${longDate(now)}`} />;
+  const header = <PageHeader title="Panel" description={`${greeting(now, user?.name ?? '')} · ${longDate(now)}`} />;
 
   if (dashboard.isPending) {
     return (
@@ -205,6 +232,7 @@ export function DashboardPage() {
             value={totals.activeProjects}
             note={`${totals.atRiskProjects} en riesgo · ${totals.attentionProjects ?? 0} en atención`}
             tone={totals.atRiskProjects > 0 ? 'risk' : totals.attentionProjects ? 'warn' : 'ok'}
+            to="/proyectos"
           />
           <Kpi
             id="overdueTasks"
@@ -212,6 +240,7 @@ export function DashboardPage() {
             value={totals.overdueTasks}
             note={totals.overdueTasks > 0 ? `en ${plural(totals.overdueProjects, 'proyecto', 'proyectos')}` : 'todo al día'}
             tone={totals.overdueTasks > 0 ? 'risk' : 'ok'}
+            to="/carga-equipo"
           />
           <Kpi id="highRisks" label="Riesgos altos" value={totals.highRisks} note={totals.highRisks > 0 ? 'sin cerrar' : 'ninguno abierto'} tone={totals.highRisks > 0 ? 'risk' : 'ok'} />
           <Kpi
@@ -239,14 +268,16 @@ export function DashboardPage() {
                 ) : (
                   <ul className="divide-y divide-line">
                     {upcomingMilestones.map((milestone) => (
-                      <li key={milestone.id} className="flex gap-2.5 px-5 py-3">
-                        <Flag size={16} className="mt-0.5 shrink-0 text-link" aria-hidden="true" />
-                        <span className="min-w-0">
-                          <span className="block font-medium text-ink">{milestone.name}</span>
-                          <span className="block text-xs text-ink-soft">
-                            {shortDate(milestone.dueDate)} · {milestone.projectName}
+                      <li key={milestone.id}>
+                        <Link to={`/proyectos/${milestone.projectId}/hitos`} className="flex gap-2.5 px-5 py-3 transition-colors duration-150 hover:bg-raised">
+                          <Flag size={16} className="mt-0.5 shrink-0 text-link" aria-hidden="true" />
+                          <span className="min-w-0">
+                            <span className="block font-medium text-ink">{milestone.name}</span>
+                            <span className="block text-xs text-ink-soft">
+                              {shortDate(milestone.dueDate)} · {milestone.projectName}
+                            </span>
                           </span>
-                        </span>
+                        </Link>
                       </li>
                     ))}
                   </ul>
@@ -254,7 +285,7 @@ export function DashboardPage() {
               </Section>
             </div>
             <div className="flex min-w-0 flex-col gap-6">
-              <Section title="Salud de los proyectos" action={<Link to="/proyectos" className="font-semibold text-link hover:underline">Ver todos</Link>}>
+              <Section title="Salud de los proyectos" action={<Link to="/proyectos" className={SECTION_LINK}>Ver todos</Link>}>
                 {/* En un contenedor estrecho cada fila pasa a ser una tarjeta de dos columnas: nombre y salud arriba, avance y fin abajo. */}
                 <div className="@container">
                   <table className="w-full border-collapse text-left">
@@ -287,11 +318,11 @@ export function DashboardPage() {
                               <div className="w-28">
                                 <ProgressBar value={project.progress} label={`Avance de ${project.name}`} color={projectColor(project.id)} />
                               </div>
-                              <span className="text-[13px] text-ink-nav">{project.progress} %</span>
+                              <span className="text-sm text-ink-nav">{project.progress} %</span>
                             </div>
                           </td>
                           <td className="col-start-2 row-start-1 justify-self-end @xl:px-3 @xl:py-3">{project.health && <HealthBadge health={project.health} />}</td>
-                          <td className="col-start-2 row-start-2 justify-self-end text-[13px] whitespace-nowrap text-ink-nav @xl:px-5 @xl:py-3 @xl:text-base">
+                          <td className="col-start-2 row-start-2 justify-self-end text-sm whitespace-nowrap text-ink-nav @xl:px-5 @xl:py-3 @xl:text-base">
                             {project.endDate && <span className="@xl:hidden">Fin </span>}
                             {shortDate(project.endDate)}
                           </td>
@@ -306,13 +337,13 @@ export function DashboardPage() {
                 </p>
               </Section>
 
-              <Section title="Carga del equipo" action={<Link to="/carga-equipo" className="text-sm font-semibold text-link hover:underline">Ver tareas y filtros</Link>}>
+              <Section title="Carga del equipo" action={<Link to="/carga-equipo" className={SECTION_LINK}>Ver tareas y filtros</Link>}>
                 {workload.length === 0 && !unassigned?.openTasks ? (
                   <p className="px-5 py-4 text-sm text-ink-soft">Ningún colaborador tiene tareas abiertas</p>
                 ) : (
                   <ul className="divide-y divide-line">
                     {workload.map((person) => (
-                      <li key={person.userId} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-3 text-[13px]">
+                      <li key={person.userId} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-3 text-sm">
                         <span className="flex min-w-0 items-center gap-2 text-ink">
                           <Avatar name={person.name} />
                           <span className="truncate">{person.name}</span>
@@ -323,7 +354,8 @@ export function DashboardPage() {
                         </span>
                         {person.weeks && person.weeks.length > 0 && (
                           <ul aria-label={`Carga semanal de ${person.name}`} className="col-span-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                            {person.weeks.map((week) => (
+                            {/* Solo la semana actual y las sobrecargadas; el detalle completo está en Carga de equipo. */}
+                            {person.weeks.filter((week, i) => i === 0 || week.overloaded).map((week) => (
                               <li key={week.start} className={`rounded-md px-2 py-1 text-xs ${week.overloaded ? 'bg-risk-bg text-risk-fg' : 'bg-raised text-ink-nav'}`}>
                                 <span className="block text-ink-soft">Semana del {shortDate(week.start)}</span>
                                 <span className="font-medium">
@@ -342,7 +374,7 @@ export function DashboardPage() {
                       </li>
                     ))}
                     {unassigned && unassigned.openTasks > 0 && (
-                      <li data-testid="workload-unassigned" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 text-[13px]">
+                      <li data-testid="workload-unassigned" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 text-sm">
                         <span className="font-semibold text-warn-fg">Sin responsable</span>
                         <span className="text-ink-nav">
                           {plural(unassigned.openTasks, 'abierta', 'abiertas')}

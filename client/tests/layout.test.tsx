@@ -9,13 +9,13 @@ const project = (id: string, name: string, status = 'EXECUTING') => ({ id, name,
 const nav = async () => within(await screen.findByRole('navigation', { name: 'Principal' }));
 
 describe('navegación por rol', () => {
-  it('PM ve Inicio, Mis tareas con contador, Calendario, Proyectos y Usuarios', async () => {
+  it('PM ve Panel, Mis tareas con contador, Calendario, Proyectos y Usuarios', async () => {
     const open = { id: 't', status: 'TODO' };
     const done = { id: 'd', status: 'DONE' };
     mockApi({ ...signedInAs(pmUser), 'GET /api/projects': [], 'GET /api/me/tasks': [open, done] });
     renderApp('/proyectos');
     const links = await nav();
-    for (const name of ['Inicio', 'Calendario', 'Proyectos', 'Usuarios']) {
+    for (const name of ['Panel', 'Calendario', 'Proyectos', 'Usuarios']) {
       expect(links.getByRole('link', { name })).toBeInTheDocument();
     }
     expect(await links.findByRole('link', { name: 'Mis tareas, 1 abiertas' })).toBeInTheDocument();
@@ -29,7 +29,7 @@ describe('navegación por rol', () => {
     const links = await nav();
     expect(await links.findByRole('link', { name: 'Mis tareas, 1 abiertas' })).toBeInTheDocument();
     expect(links.getByRole('link', { name: 'Calendario' })).toBeInTheDocument();
-    expect(links.queryByRole('link', { name: 'Inicio' })).not.toBeInTheDocument();
+    expect(links.queryByRole('link', { name: 'Panel' })).not.toBeInTheDocument();
     expect(links.queryByRole('link', { name: 'Usuarios' })).not.toBeInTheDocument();
   });
 
@@ -59,7 +59,7 @@ describe('navegación por rol', () => {
     });
     renderApp('/proyectos/p1/resumen');
     const links = await nav();
-    for (const name of ['Inicio', 'Calendario', 'Proyectos', 'Usuarios']) {
+    for (const name of ['Panel', 'Calendario', 'Proyectos', 'Usuarios']) {
       expect(links.getByRole('link', { name })).toBeInTheDocument();
     }
     await screen.findByRole('navigation', { name: 'Secciones del proyecto' });
@@ -73,7 +73,7 @@ describe('navegación por rol', () => {
     renderApp('/proyectos');
     const links = await nav();
     expect(links.getAllByRole('link').map((l) => l.textContent)).toEqual(expect.arrayContaining(['Proyectos', 'Calendario', 'Lecciones']));
-    for (const name of [/Mis tareas/, 'Inicio', 'Usuarios']) expect(links.queryByRole('link', { name })).not.toBeInTheDocument();
+    for (const name of [/Mis tareas/, 'Panel', 'Usuarios']) expect(links.queryByRole('link', { name })).not.toBeInTheDocument();
   });
 
   it.each(['/', '/mis-tareas', '/panel'])('el observador que entra a %s llega a Proyectos', async (path) => {

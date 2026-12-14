@@ -17,7 +17,7 @@ type Destination = {
 };
 
 export const PM_LINKS: Destination[] = [
-  { to: "/panel", label: "Inicio", Icon: House },
+  { to: "/panel", label: "Panel", Icon: House },
   { to: "/mis-tareas", label: "Mis tareas", Icon: CheckSquare },
   { to: "/calendario", label: "Calendario", Icon: CalendarDays },
   { to: "/lecciones", label: "Lecciones", Icon: Lightbulb },

@@ -52,7 +52,7 @@ test('flujo principal', async ({ browser }) => {
   await pm.getByLabel('Correo').fill('paula@x.com');
   await pm.getByLabel('Contraseña').fill(FIRST_PASSWORD);
   await pm.getByRole('button', { name: 'Crear cuenta' }).click();
-  await expect(pm.getByRole('heading', { name: 'Panel general' })).toBeVisible();
+  await expect(pm.getByRole('heading', { name: 'Panel' })).toBeVisible();
   await expect(pm.getByText(/Crea tu primer proyecto/)).toBeVisible();
   // El Project Manager también ejecuta tareas: tiene su página Mis tareas.
   await expect(pm.getByRole('link', { name: 'Mis tareas, 0 abiertas' })).toBeVisible();
@@ -433,7 +433,7 @@ test('flujo principal', async ({ browser }) => {
   await expect(pm.getByTestId('indicator-progress')).toHaveText('63 %');
 
   // El panel refleja el proyecto.
-  await pm.getByRole('link', { name: 'Inicio' }).click();
+  await pm.getByRole('link', { name: 'Panel' }).click();
   await expect(pm.getByTestId('kpi-activeProjects')).toContainText('1');
   // Los cambios aprobados sin aplicar también enlazan a Portal desde «Requiere atención».
   await expect(pm.getByRole('main').getByRole('link', { name: 'Portal', exact: true })).toBeVisible();

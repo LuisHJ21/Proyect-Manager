@@ -10,3 +10,6 @@ playwright-report
 .netlify
 *.tsbuildinfo
 respaldos
+
+# Configuración local de Claude Code
+.claude/

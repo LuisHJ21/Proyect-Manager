@@ -114,13 +114,14 @@ Si falta una variable obligatoria, la API no arranca y el registro de la funció
 
 3. Crea el archivo `.env` a partir de `.env.example`. Los valores de ejemplo ya apuntan a la base de Docker.
 
-4. Arranca la API y la interfaz:
+4. Compila y arranca la API con la interfaz:
 
    ```bash
-   npm run dev
+   npm run build
+   npm run start
    ```
 
-   La consola indica la dirección de la interfaz (normalmente `http://localhost:5173`). La API usa el puerto 3080, aplica las migraciones al arrancar y guarda los anexos en la carpeta `data/`.
+   La aplicación queda en `http://localhost:3080`. Al arrancar aplica las migraciones pendientes y guarda los anexos en la carpeta `data/`. Después de cambiar el código, vuelve a compilar y a arrancar.
 
 Pruebas:
 

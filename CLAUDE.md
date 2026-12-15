@@ -20,7 +20,7 @@ La hoja de ruta es `docs/guia-implementacion-pmbok.md` (correcciones C1…C13 y 
 
 ```bash
 npm install            # instala los tres paquetes
-npm run dev            # API e interfaz en desarrollo
+npm run start          # API e interfaz en http://localhost:3080 (requiere npm run build antes)
 npm test               # shared, server y client
 npm test -w server     # solo un paquete
 npx vitest run tests/auth.test.ts   # un archivo (desde server/ o client/)
